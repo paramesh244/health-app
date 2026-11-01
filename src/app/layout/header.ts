@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
 import { CartService } from '../core/services/cart.service';
@@ -19,7 +19,7 @@ import { Logo } from '../shared/components/logo';
         <span class="hide-sm"><app-icon name="tag" [size]="14" /> Free home collection over ₹999</span>
       </div>
     </div>
-    <header class="bar" [class.scrolled]="scrolled()">
+    <header class="bar" #bar [class.scrolled]="scrolled()">
       <div class="container inner">
         <a routerLink="/" class="brand" aria-label="Home"><app-logo /></a>
 
@@ -31,7 +31,7 @@ import { Logo } from '../shared/components/logo';
           </span>
         </button>
 
-        <button type="button" class="search" (click)="ui.openSearch()" aria-label="Search tests and checkups">
+        <button type="button" class="search" #dockBar [class.away]="heroOwnsSearch()" (click)="ui.openSearch()" aria-label="Search tests and checkups">
           <app-icon name="search" [size]="18" />
           <span>Search tests, checkups or symptoms</span>
           <kbd>⌘K</kbd>
@@ -44,7 +44,7 @@ import { Logo } from '../shared/components/logo';
         </nav>
 
         <div class="actions">
-          <button type="button" class="icon-btn search-sm" (click)="ui.openSearch()" aria-label="Search">
+          <button type="button" class="icon-btn search-sm" #dockIcon [class.away]="heroOwnsSearch()" (click)="ui.openSearch()" aria-label="Search">
             <app-icon name="search" [size]="20" />
           </button>
           <a routerLink="/cart" class="icon-btn cart" [attr.aria-label]="'Cart, ' + cart.count() + ' items'">
@@ -76,6 +76,16 @@ import { Logo } from '../shared/components/logo';
         </div>
       </div>
     </header>
+
+    <!-- Stand-in that flies between the hero search and the navbar. Outside .bar, whose
+         backdrop-filter would otherwise trap a fixed child. -->
+    <div class="ghost" #ghost [class.on]="ui.searchMorphing()" aria-hidden="true">
+      <app-icon class="g-icon" name="search" [size]="20" />
+      <span class="g-hero"></span>
+      <span class="g-text">Search tests, checkups or symptoms</span>
+      <kbd class="g-kbd">⌘K</kbd>
+      <span class="g-btn">Search</span>
+    </div>
   `,
   styles: `
     :host { display: contents; }
@@ -151,6 +161,24 @@ import { Logo } from '../shared/components/logo';
       .acct { display: none; }
       .hide-sm { display: none !important; }
     }
+    .search.away, .search-sm.away { visibility: hidden; }
+
+    .ghost {
+      position: fixed; top: 0; left: 0; z-index: 60; display: none; overflow: hidden; pointer-events: none;
+      border-radius: var(--r-pill); background: var(--white); border: 1.5px solid var(--line);
+      will-change: left, top, width, height;
+    }
+    .ghost.on { display: block; }
+    .ghost > * { position: absolute; top: 50%; white-space: nowrap; }
+    .g-icon { left: 0; transform-origin: left center; }
+    .g-hero { font-size: 1.06rem; color: var(--faint); transform: translateY(-50%); }
+    .g-text { font-size: var(--fs-sm); color: var(--faint); transform: translateY(-50%); }
+    .g-kbd { transform: translateY(-50%); }
+    .g-btn {
+      display: grid; place-items: center; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent);
+      font-weight: 600; transform-origin: right center;
+    }
+
     @media (max-width: 479px) {
       .brand app-logo ::ng-deep .word { font-size: 1.1rem; }
       .loc-text small { display: none; }
@@ -167,9 +195,130 @@ export class Header {
   protected readonly scrolled = signal(false);
   protected readonly menu = signal(false);
 
+  private readonly bar = viewChild.required<ElementRef<HTMLElement>>('bar');
+  private readonly dockBar = viewChild.required<ElementRef<HTMLElement>>('dockBar');
+  private readonly dockIcon = viewChild.required<ElementRef<HTMLElement>>('dockIcon');
+  private readonly ghost = viewChild.required<ElementRef<HTMLElement>>('ghost');
+
+  /** The hero shows its own search, so the navbar's stays hidden (also while the ghost is flying). */
+  protected readonly heroOwnsSearch = computed(
+    () => !!this.ui.heroSearch() && (this.ui.heroSearchVisible() || this.ui.searchMorphing()),
+  );
+
+  /** Flight progress: 0 = sitting in the hero, 1 = docked in the navbar. */
+  private progress = 1;
+  private frame = 0;
+
+  constructor() {
+    // A hero search mounting or unmounting resets the dock without animating.
+    effect(() => {
+      const hero = this.ui.heroSearch();
+      untracked(() => {
+        cancelAnimationFrame(this.frame);
+        this.ui.searchMorphing.set(false);
+        const visible = !!hero && this.belowBar(hero);
+        this.ui.heroSearchVisible.set(visible);
+        this.progress = visible ? 0 : 1;
+      });
+    });
+  }
+
   @HostListener('window:scroll')
+  @HostListener('window:resize')
   onScroll(): void {
     this.scrolled.set(window.scrollY > 8);
+    this.syncDock();
+  }
+
+  /** Dock as soon as the hero search's top edge reaches the navbar; undock when it drops back below. */
+  private syncDock(): void {
+    const hero = this.ui.heroSearch();
+    if (!hero) return;
+    const visible = this.belowBar(hero);
+    if (visible === this.ui.heroSearchVisible()) return;
+    this.ui.heroSearchVisible.set(visible);
+    this.fly(visible ? 0 : 1);
+  }
+
+  private belowBar(el: HTMLElement): boolean {
+    return el.getBoundingClientRect().top >= this.bar().nativeElement.getBoundingClientRect().bottom;
+  }
+
+  /**
+   * Tweens the ghost between the hero search and the navbar slot (the bar on desktop, the
+   * icon button on small screens). Flying down, the hero is re-measured every frame so the
+   * ghost lands on it even while the page keeps scrolling; flying up, its start is frozen so
+   * a fast scroll can't drag the ghost off-screen first. Reversing mid-flight simply turns
+   * the tween around from wherever it is.
+   */
+  private fly(to: 0 | 1): void {
+    const hero = this.ui.heroSearch();
+    const bar = this.dockBar().nativeElement;
+    const slot = getComputedStyle(bar).display === 'none' ? this.dockIcon().nativeElement : bar;
+    cancelAnimationFrame(this.frame);
+    if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      this.progress = to;
+      this.ui.searchMorphing.set(false);
+      return;
+    }
+
+    const g = this.ghost().nativeElement;
+    const [icon, heroText, text, kbd, btn] = Array.from(g.children) as HTMLElement[];
+    const toSlot = slot === bar;
+    // Inner offsets don't change while scrolling, so measure them once.
+    const offset = (el: Element | null, box: HTMLElement) => (el ? el.getBoundingClientRect().left - box.getBoundingClientRect().left : 0);
+    const heroIcon = hero.querySelector('app-icon');
+    const slotIcon = slot.querySelector('app-icon');
+    const heroBtn = hero.querySelector('.btn')!.getBoundingClientRect();
+    const heroBox = hero.getBoundingClientRect();
+    const iconFrom = { x: offset(heroIcon, hero), s: (heroIcon?.getBoundingClientRect().width ?? 22) / 20 };
+    const iconTo = { x: offset(slotIcon, slot), s: (slotIcon?.getBoundingClientRect().width ?? 18) / 20 };
+    heroText.textContent = hero.querySelector('.typing')?.textContent ?? '';
+    heroText.style.left = `${offset(hero.querySelector('.field'), hero)}px`;
+    text.style.left = `${offset(slot.querySelector('span'), slot)}px`;
+    kbd.style.right = `${slot.getBoundingClientRect().right - (slot.querySelector('kbd')?.getBoundingClientRect().right ?? 0)}px`;
+    Object.assign(btn.style, {
+      right: `${heroBox.right - heroBtn.right}px`,
+      width: `${heroBtn.width}px`,
+      height: `${heroBtn.height}px`,
+      marginTop: `${-heroBtn.height / 2}px`,
+    });
+
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    const duration = 520;
+    const start = performance.now();
+    const from = this.progress;
+    this.ui.searchMorphing.set(true);
+
+    const step = (now: number) => {
+      const t = clamp((now - start) / (duration * Math.abs(to - from) || 1));
+      const p = (this.progress = lerp(from, to, t));
+      const e = ease(p);
+      const lift = Math.sin(Math.PI * p);
+      const a = to === 1 ? heroBox : hero.getBoundingClientRect();
+      const b = slot.getBoundingClientRect();
+
+      Object.assign(g.style, {
+        left: `${lerp(a.left, b.left, e)}px`,
+        top: `${lerp(a.top, b.top, e)}px`,
+        width: `${lerp(a.width, b.width, e)}px`,
+        height: `${lerp(a.height, b.height, e)}px`,
+        borderColor: `color-mix(in oklab, var(--line-2), var(--line) ${e * 100}%)`,
+        boxShadow: `0 ${lerp(18, 0, e) + lift * 16}px ${lerp(36, 0, e) + lift * 30}px -18px rgb(var(--shadow-rgb) / ${0.32 * (1 - e) + lift * 0.28})`,
+      });
+      icon.style.transform = `translate(${lerp(iconFrom.x, iconTo.x, e)}px, -50%) scale(${lerp(iconFrom.s, iconTo.s, e)})`;
+      icon.style.color = `color-mix(in oklab, var(--brand-600), var(--ink) ${e * 100}%)`;
+      heroText.style.opacity = `${clamp(1 - p / 0.3)}`;
+      text.style.opacity = kbd.style.opacity = `${toSlot ? clamp((p - 0.6) / 0.4) : 0}`;
+      btn.style.opacity = `${clamp(1 - p / 0.4)}`;
+      btn.style.transform = `scale(${lerp(1, 0.6, clamp(p / 0.4))})`;
+
+      if (t < 1) this.frame = requestAnimationFrame(step);
+      else this.ui.searchMorphing.set(false);
+    };
+    this.frame = requestAnimationFrame(step);
   }
 
   @HostListener('document:click', ['$event'])

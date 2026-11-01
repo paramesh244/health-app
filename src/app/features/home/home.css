@@ -133,26 +133,25 @@ h2 {
   background: var(--surface);
   border: 1px solid var(--line-2);
   box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04), 0 18px 36px -22px rgb(var(--shadow-rgb) / 0.32);
+  text-align: left;
+  cursor: text;
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 
-.search:focus-within {
+.search:hover { border-color: var(--brand-400); }
+
+.search:focus-visible {
+  outline: none;
   border-color: var(--brand-600);
   box-shadow: var(--sh-ring), 0 18px 36px -22px rgb(var(--shadow-rgb) / 0.32);
 }
 
+/* Docked in the navbar (or in flight): the header's ghost stands in for it */
+.search.away { visibility: hidden; }
+
 .search > app-icon { color: var(--brand-600); }
 .search .btn { min-height: 50px; padding: 0 28px; }
-.field { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
-
-.field input {
-  width: 100%;
-  height: 50px;
-  border: 0;
-  outline: 0;
-  background: none;
-  font-size: 1.06rem;
-}
+.field { position: relative; flex: 1; min-width: 0; height: 50px; }
 
 .typing {
   position: absolute;
@@ -245,7 +244,8 @@ h2 {
 @media (max-width: 559px) {
   .search { padding: 5px 5px 5px 16px; gap: 10px; }
   .search .btn { min-height: 46px; padding: 0 18px; }
-  .field input, .typing { font-size: 1rem; }
+  .field { height: 46px; }
+  .typing { font-size: 1rem; }
   .typing .pre { display: none; }
   .mode { display: grid; width: 100%; }
   .mode button { padding: 0 10px; }

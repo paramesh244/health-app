@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { BRAND } from '../../core/config/brand';
@@ -43,8 +43,8 @@ export class Home {
     count: PACKAGES.filter((p) => p.audience.includes(a.slug)).length,
   }));
 
-  /** What the visitor has typed; the animated hint shows only while this is empty. */
-  protected readonly query = signal('');
+  /** Registered with UiService so the header can dock it into the navbar on scroll. */
+  private readonly heroSearch = viewChild.required<ElementRef<HTMLElement>>('heroSearch');
   /** The animated search hint, typed and erased one character at a time. */
   protected readonly typed = signal('');
   private readonly hints = ['full body checkup', 'thyroid profile', 'Vitamin D', 'HbA1c for diabetes', 'dengue test', 'lipid profile'];
@@ -83,6 +83,8 @@ export class Home {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    afterNextRender(() => this.ui.heroSearch.set(this.heroSearch().nativeElement));
+    destroyRef.onDestroy(() => this.ui.heroSearch.set(null));
     afterNextRender(() => {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
         this.typed.set(this.hints[0]);

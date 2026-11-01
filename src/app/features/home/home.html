@@ -18,22 +18,20 @@
       <span class="thumb" [class.right]="mode() === 'lab'" aria-hidden="true"></span>
     </div>
 
-    <form class="search" (submit)="$event.preventDefault(); search(q.value)">
+    <button
+      #heroSearch
+      type="button"
+      class="search"
+      [class.away]="ui.heroSearch() && (!ui.heroSearchVisible() || ui.searchMorphing())"
+      (click)="ui.openSearch()"
+      aria-label="Search for a test, checkup or symptom"
+    >
       <app-icon name="search" [size]="22" />
       <span class="field">
-        <input
-          #q
-          type="search"
-          aria-label="Search for a test, checkup or symptom"
-          autocomplete="off"
-          (input)="query.set(q.value)"
-        />
-        @if (!query()) {
-          <span class="typing" aria-hidden="true"><span class="pre">Search for </span><b>{{ typed() }}</b><i class="caret"></i></span>
-        }
+        <span class="typing" aria-hidden="true"><span class="pre">Search for </span><b>{{ typed() }}</b><i class="caret"></i></span>
       </span>
-      <button class="btn btn--coral" type="submit">Search</button>
-    </form>
+      <span class="btn btn--coral" aria-hidden="true">Search</span>
+    </button>
 
     @if (mode() === 'lab') {
       <p class="lab-hint">
