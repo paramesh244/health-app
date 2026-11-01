@@ -65,27 +65,7 @@ h2 {
   animation: rise 720ms var(--ease) both;
 }
 
-.live {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--brand-600);
-}
-
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 0 4px rgb(47 158 110 / 0.16);
-}
-
 .hero h1 {
-  margin-top: 22px;
   max-width: 12ch;
   font-size: clamp(2.9rem, 1.5rem + 4.6vw, 5.75rem);
   line-height: 0.95;
@@ -310,6 +290,10 @@ h2 {
   max-width: none;
   height: auto;
   filter: drop-shadow(14px 22px 26px rgb(0 0 0 / 0.3));
+  /* Part of the scene, not a picture to grab: no drag ghost, no selection */
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
 }
 
 .scene figcaption {
@@ -580,38 +564,6 @@ h2 {
 .cond-text small { font-size: var(--fs-xs); color: var(--muted); }
 .cond-chev { color: var(--faint); transition: transform var(--t-fast), color var(--t-fast); }
 .cond:hover .cond-chev { transform: translateX(3px); color: var(--ink); }
-
-/* ============ Body systems ============ */
-.systems { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-@media (min-width: 640px) { .systems { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 1024px) { .systems { grid-template-columns: repeat(6, 1fr); } }
-
-.sys {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 18px 6px;
-  text-align: center;
-}
-
-.sys-orb {
-  width: 76px;
-  height: 76px;
-  margin-bottom: 6px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 32% 26%, var(--surface), var(--tint) 72%);
-  border: 1px solid var(--tint-2);
-  color: var(--brand-700);
-  transition: background var(--t) var(--ease), color var(--t), border-color var(--t);
-}
-
-.sys:hover .sys-orb { background: var(--ink); color: var(--canvas); border-color: var(--ink); }
-.sys b { font-size: var(--fs-sm); color: var(--ink); }
-.sys small { font-size: 11px; line-height: 1.35; color: var(--muted); }
-@media (max-width: 479px) { .sys small { display: none; } .sys-orb { width: 64px; height: 64px; } }
 
 /* ============ Seasonal (dark) ============ */
 .seasonal {

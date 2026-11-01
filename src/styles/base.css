@@ -4,7 +4,12 @@
   box-sizing: border-box;
 }
 
+/* The page starts with the dark strip and ends with the dark footer, so an
+   overscroll bounce should reveal dark, not the ivory body. Where supported,
+   the bounce is switched off altogether. */
 html {
+  background: var(--ink);
+  overscroll-behavior-y: none;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--header-h) + 16px);

@@ -70,17 +70,6 @@ import { Logo } from '../shared/components/logo';
           </p>
         </div>
 
-        <div class="app">
-          <div>
-            <h3>Your reports, in your pocket.</h3>
-            <p>Track your eMedic live, get reports on the go and manage family health in the {{ brand.name }} app.</p>
-          </div>
-          <div class="stores">
-            <span class="store"><app-icon name="smartphone" [size]="20" /><span><small>Download on the</small>App Store</span></span>
-            <span class="store"><app-icon name="smartphone" [size]="20" /><span><small>Get it on</small>Google Play</span></span>
-          </div>
-        </div>
-
         <div class="bottom">
           <p>© {{ year }} {{ brand.name }}. All rights reserved.</p>
           <p class="legal">
@@ -116,16 +105,6 @@ import { Logo } from '../shared/components/logo';
     .popular { margin-top: 56px; padding-top: 32px; border-top: 1px solid rgb(255 255 255 / 0.1); }
     .popular p { line-height: 2; }
     .popular span { margin: 0 8px; opacity: 0.4; }
-    .app {
-      margin-top: 40px; padding: 28px; border-radius: var(--r-lg); background: rgb(255 255 255 / 0.05); border: 1px solid rgb(255 255 255 / 0.08);
-      display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between;
-    }
-    .app h3 { color: var(--ivory); font-size: var(--fs-xl); }
-    .app p { margin-top: 6px; max-width: 52ch; }
-    .stores { display: flex; gap: 12px; flex-wrap: wrap; }
-    .store { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 14px; background: var(--ivory); color: var(--ink); font-weight: 700; }
-    .store span { display: flex; flex-direction: column; line-height: 1.15; }
-    .store small { font-size: 10px; font-weight: 500; color: var(--muted); }
     .bottom { margin-top: 40px; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 0.1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
     .legal { display: flex; gap: 20px; }
   `,

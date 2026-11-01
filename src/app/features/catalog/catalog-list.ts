@@ -1,31 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { map, startWith, switchMap } from 'rxjs';
 import { Audience, ItemKind, SortKey } from '../../core/models/catalog.model';
 import { CatalogQuery, CatalogService } from '../../core/services/catalog.service';
+import { PACKAGES } from '../../data/mock/packages';
+import { TESTS } from '../../data/mock/tests';
 import { Breadcrumb, Crumb } from '../../shared/components/breadcrumb';
 import { EmptyState } from '../../shared/components/empty-state';
 import { Icon } from '../../shared/components/icon';
 import { ItemCard } from '../../shared/components/item-card';
-import { Modal } from '../../shared/components/modal';
 import { SkeletonCards } from '../../shared/components/skeleton-card';
-import { InrPipe } from '../../shared/pipes/format.pipes';
-
-const SORTS: { key: SortKey; label: string }[] = [
-  { key: 'popular', label: 'Most popular' },
-  { key: 'price-asc', label: 'Price: low to high' },
-  { key: 'price-desc', label: 'Price: high to low' },
-  { key: 'discount', label: 'Biggest savings' },
-  { key: 'tat', label: 'Fastest reports' },
-];
-
-const PRICE_STEPS = [500, 1000, 2000, 5000];
 
 @Component({
   selector: 'app-catalog-list',
-  imports: [RouterLink, NgTemplateOutlet, Icon, ItemCard, SkeletonCards, EmptyState, Modal, Breadcrumb, InrPipe],
+  imports: [RouterLink, Icon, ItemCard, SkeletonCards, EmptyState, Breadcrumb],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './catalog-list.html',
   styleUrl: './catalog-list.css',
@@ -37,9 +26,6 @@ export class CatalogList {
 
   protected readonly kind: ItemKind = this.route.snapshot.data['kind'];
   protected readonly isPackages = this.kind === 'package';
-  protected readonly sorts = SORTS;
-  protected readonly priceSteps = PRICE_STEPS;
-  protected readonly filtersOpen = signal(false);
 
   protected readonly query = toSignal(this.route.queryParamMap.pipe(map((p) => this.toQuery(p))), { requireSync: true });
 
@@ -50,6 +36,10 @@ export class CatalogList {
   protected readonly activeSystem = computed(() => this.catalog.systems.find((s) => s.slug === this.query().system));
   protected readonly activeCondition = computed(() => this.catalog.conditions.find((c) => c.slug === this.query().condition));
   protected readonly activeAudience = computed(() => this.catalog.audiences.find((a) => a.slug === this.query().audience));
+
+  /** Category tabs: body systems for tests, audiences for checkups. A null slug is "All". */
+  protected readonly tabs = this.buildTabs();
+  protected readonly activeTab = computed(() => (this.isPackages ? this.query().audience : this.query().system) ?? null);
 
   protected readonly title = computed(() => {
     if (this.activeCondition()) return `Tests for ${this.activeCondition()!.name.toLowerCase()}`;
@@ -64,10 +54,22 @@ export class CatalogList {
     return this.title() === section ? base : [...base, { label: this.title() }];
   });
 
-  protected readonly activeCount = computed(() => {
-    const q = this.query();
-    return [q.system, q.condition, q.maxPrice, q.noFasting, q.fastReports, this.isPackages ? null : q.audience].filter(Boolean).length;
-  });
+  private buildTabs(): { slug: string | null; name: string; count: number }[] {
+    const items = this.isPackages ? PACKAGES : TESTS;
+    const groups = this.isPackages
+      ? this.catalog.audiences.map((a) => ({ ...a, count: items.filter((i) => i.audience.includes(a.slug)).length }))
+      : this.catalog.systems.map((s) => ({ ...s, count: items.filter((i) => i.systems.includes(s.slug)).length }));
+    return [
+      { slug: null, name: 'All', count: items.length },
+      ...groups.map((g) => ({ slug: g.slug, name: g.name, count: g.count })),
+    ];
+  }
+
+  protected pick(slug: string | null): void {
+    const key = this.isPackages ? 'for' : 'system';
+    if (slug === null) this.set({ [key]: null });
+    else this.toggle(key, slug);
+  }
 
   private toQuery(p: ParamMap): CatalogQuery {
     return {

@@ -2,7 +2,6 @@
 <section class="hero">
   <div class="container hero-grid">
   <div class="hero-in">
-    <p class="live"><span class="live-dot" aria-hidden="true"></span> Collecting in {{ location.city().name }} today</p>
     <h1>Health checks that come to your door.</h1>
     <p class="lede">
       Book a full body checkup or any of 300+ lab tests. A trained eMedic collects your sample at home, and
@@ -65,12 +64,13 @@
     <span class="floor" aria-hidden="true"></span>
     <img
       class="art"
-      src="microscope-1200.webp"
-      srcset="microscope-1200.webp 1200w, microscope.webp 3125w"
+      src="microscope-clean-1200.webp"
+      srcset="microscope-clean-1200.webp 1200w, microscope-clean-2048.webp 2048w"
       sizes="(min-width: 1024px) 720px, 120vw"
       width="1200"
       height="1200"
       alt="A binocular laboratory microscope"
+      draggable="false"
       fetchpriority="high"
       decoding="async"
     />
@@ -190,26 +190,6 @@
         }
       } @else {
         <app-skeleton-cards [count]="4" />
-      }
-    </div>
-  </div>
-</section>
-
-<!-- BODY SYSTEMS -->
-<section class="section section--flush-top">
-  <div class="container">
-    <header class="head">
-      <div>
-        <h2>Browse by body system</h2>
-      </div>
-    </header>
-    <div class="systems">
-      @for (s of catalog.systems; track s.slug) {
-        <a class="sys" routerLink="/tests" [queryParams]="{ system: s.slug }">
-          <span class="sys-orb"><app-icon [name]="s.icon" [size]="26" [stroke]="1.5" /></span>
-          <b>{{ s.name }}</b>
-          <small>{{ s.blurb }}</small>
-        </a>
       }
     </div>
   </div>

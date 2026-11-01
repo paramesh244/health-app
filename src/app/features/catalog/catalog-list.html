@@ -23,73 +23,17 @@
       }
     </div>
 
-    <div class="tabs" role="tablist">
-      @if (isPackages) {
-        <button type="button" role="tab" class="chip" [attr.aria-selected]="!query().audience" (click)="set({ for: null })">All checkups</button>
-        @for (a of catalog.audiences; track a.slug) {
-          <button type="button" role="tab" class="chip" [attr.aria-selected]="query().audience === a.slug" (click)="toggle('for', a.slug)">
-            <app-icon [name]="a.icon" [size]="16" /> {{ a.name }}
-          </button>
-        }
-      } @else {
-        <button type="button" role="tab" class="chip" [attr.aria-selected]="!query().system" (click)="set({ system: null })">All</button>
-        @for (s of catalog.systems; track s.slug) {
-          <button type="button" role="tab" class="chip" [attr.aria-selected]="query().system === s.slug" (click)="toggle('system', s.slug)">
-            <app-icon [name]="s.icon" [size]="16" /> {{ s.name }}
-          </button>
-        }
+    <div class="tabs" role="group" [attr.aria-label]="isPackages ? 'Filter by who it is for' : 'Filter by body system'">
+      @for (t of tabs; track t.name) {
+        <button type="button" class="tab" [attr.aria-pressed]="activeTab() === t.slug" [attr.aria-label]="t.name + ', ' + t.count + (isPackages ? ' checkups' : ' tests')" (click)="pick(t.slug)">
+          {{ t.name }}<span class="tab-n">{{ t.count }}</span>
+        </button>
       }
     </div>
   </div>
 </section>
 
 <div class="container body">
-  <ng-template #filters>
-    <div class="fgroup">
-      <h3>Sort by</h3>
-      @for (s of sorts; track s.key) {
-        <button type="button" class="opt" [class.is-selected]="query().sort === s.key" (click)="set({ sort: s.key })">
-          <span class="radio-dot"></span> {{ s.label }}
-        </button>
-      }
-    </div>
-    <div class="fgroup">
-      <h3>Health concern</h3>
-      @for (c of catalog.conditions; track c.slug) {
-        <button type="button" class="opt" [class.is-selected]="query().condition === c.slug" (click)="toggle('condition', c.slug)">
-          <span class="check" [class.is-on]="query().condition === c.slug"><app-icon name="check" [size]="12" [stroke]="3" /></span> {{ c.name }}
-        </button>
-      }
-    </div>
-    <div class="fgroup">
-      <h3>Budget</h3>
-      <div class="prices">
-        @for (p of priceSteps; track p) {
-          <button type="button" class="chip" [attr.aria-pressed]="query().maxPrice === p" (click)="set({ max: query().maxPrice === p ? null : p })">Under {{ p | inr }}</button>
-        }
-      </div>
-    </div>
-    <div class="fgroup">
-      <h3>Quick filters</h3>
-      <button type="button" class="opt" [class.is-selected]="query().noFasting" (click)="set({ nofast: query().noFasting ? null : 1 })">
-        <span class="check" [class.is-on]="query().noFasting"><app-icon name="check" [size]="12" [stroke]="3" /></span> No fasting required
-      </button>
-      <button type="button" class="opt" [class.is-selected]="query().fastReports" (click)="set({ fast: query().fastReports ? null : 1 })">
-        <span class="check" [class.is-on]="query().fastReports"><app-icon name="check" [size]="12" [stroke]="3" /></span> Reports within 8 hours
-      </button>
-    </div>
-  </ng-template>
-
-  <aside class="side" aria-label="Filters">
-    <div class="side-head">
-      <h2>Filters</h2>
-      @if (activeCount()) {
-        <button type="button" class="link" (click)="reset()">Clear all</button>
-      }
-    </div>
-    <ng-container [ngTemplateOutlet]="filters" />
-  </aside>
-
   <section class="results" aria-live="polite">
     <div class="bar">
       <p>
@@ -99,9 +43,6 @@
           Loading…
         }
       </p>
-      <button type="button" class="btn btn--ghost btn--sm mobile-filter" (click)="filtersOpen.set(true)">
-        <app-icon name="filter" [size]="16" /> Filters @if (activeCount()) { <span class="fc">{{ activeCount() }}</span> }
-      </button>
     </div>
 
     <div class="grid grid--cards">
@@ -120,10 +61,3 @@
   </section>
 </div>
 
-<app-modal [(open)]="filtersOpen" heading="Filter & sort" eyebrow="Refine results">
-  <ng-container [ngTemplateOutlet]="filters" />
-  <div class="modal-actions" modal-footer>
-    <button type="button" class="btn btn--ghost" (click)="reset()">Clear</button>
-    <button type="button" class="btn" (click)="filtersOpen.set(false)">Show {{ results()?.length ?? '' }} results</button>
-  </div>
-</app-modal>

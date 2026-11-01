@@ -11,7 +11,7 @@ import { Icon } from './icon';
   imports: [RouterLink, Icon, AddToCart, InrPipe, TatPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <article class="card" [class.pkg]="isPackage()">
+    <article class="card">
       <a class="hit" [routerLink]="link()" [attr.aria-label]="'View ' + item().name"></a>
       <header class="top">
         <div class="tags">
@@ -27,9 +27,7 @@ import { Icon } from './icon';
           }
         </div>
         <h3 class="name">{{ item().name }}</h3>
-        @if (isPackage()) {
-          <p class="desc">{{ item().description }}</p>
-        }
+        <p class="desc">{{ item().description }}</p>
       </header>
 
       <ul class="meta">
@@ -64,26 +62,22 @@ import { Icon } from './icon';
       position: relative; height: 100%;
       display: flex; flex-direction: column; gap: 16px;
       padding: 20px;
-      background: var(--white);
+      background:
+        radial-gradient(120% 70% at 100% 0%, var(--teal-50) 0%, transparent 55%),
+        var(--white);
       border: 1px solid var(--line);
       border-radius: var(--r-lg);
       transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease), border-color var(--t);
     }
     .card:hover { transform: translateY(-3px); box-shadow: var(--sh-3); border-color: var(--teal-200); }
-    .card.pkg {
-      background:
-        radial-gradient(120% 70% at 100% 0%, var(--teal-50) 0%, transparent 55%),
-        var(--white);
-    }
     .hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
     .top { display: flex; flex-direction: column; gap: 10px; }
     .tags { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .off { font-size: var(--fs-xs); font-weight: 700; color: var(--success); }
     .name {
-      font-family: var(--font-sans); font-size: 1.02rem; font-weight: 700; line-height: 1.35;
+      font-family: var(--font-display); font-size: 1.28rem; font-weight: 500; line-height: 1.2;
       letter-spacing: -0.005em; color: var(--ink);
     }
-    .pkg .name { font-family: var(--font-display); font-weight: 500; font-size: 1.28rem; line-height: 1.2; }
     .desc {
       color: var(--muted); font-size: var(--fs-sm);
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
