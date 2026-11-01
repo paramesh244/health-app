@@ -1,0 +1,173 @@
+@if (state().loading) {
+  <div class="container page">
+    <div class="skeleton" style="width: 220px; height: 16px"></div>
+    <div class="top">
+      <div class="stack">
+        <div class="skeleton" style="width: 70%; height: 48px"></div>
+        <div class="skeleton" style="width: 90%; height: 18px"></div>
+        <div class="skeleton" style="width: 100%; height: 120px; border-radius: 24px"></div>
+      </div>
+      <div class="skeleton" style="height: 340px; border-radius: 24px"></div>
+    </div>
+  </div>
+} @else if (item(); as it) {
+  <div class="hero">
+    <div class="container">
+      <app-breadcrumb
+        [items]="[
+          { label: 'Home', link: '/' },
+          { label: it.kind === 'package' ? 'Health checkups' : 'Lab tests', link: it.kind === 'package' ? '/packages' : '/tests' },
+          { label: it.name }
+        ]"
+      />
+      <div class="top">
+        <div class="intro">
+          <div class="tags">
+            <span class="badge" [class.badge--coral]="it.kind === 'package'">{{ it.kind === 'package' ? 'Health checkup' : 'Lab test' }}</span>
+            @if (it.badge) {
+              <span class="badge badge--gold">{{ it.badge }}</span>
+            }
+            <span class="rating"><app-rating [value]="it.rating ?? 4.8" /> {{ it.rating?.toFixed(1) }} · {{ it.bookings?.toLocaleString('en-IN') }} booked</span>
+          </div>
+          <h1>{{ it.name }}</h1>
+          <p class="desc">{{ it.description }}</p>
+
+          <ul class="facts">
+            <li><app-icon name="flask" [size]="22" /><span><small>Includes</small><b>{{ it.parameterCount }} {{ it.parameterCount === 1 ? 'parameter' : 'parameters' }}</b></span></li>
+            <li><app-icon name="clock" [size]="22" /><span><small>Reports within</small><b>{{ it.tatHours | tat }}</b></span></li>
+            <li><app-icon [name]="it.fastingHours ? 'moon' : 'sun'" [size]="22" /><span><small>Preparation</small><b>{{ it.fastingHours ? it.fastingHours + 'h fasting' : 'No fasting' }}</b></span></li>
+            <li><app-icon name="drop" [size]="22" /><span><small>Sample</small><b>{{ it.samples.join(' + ') }}</b></span></li>
+          </ul>
+
+          @if (systems().length) {
+            <div class="systems">
+              <span class="muted small">Covers</span>
+              @for (s of systems(); track s.slug) {
+                <a class="chip" routerLink="/tests" [queryParams]="{ system: s.slug }"><app-icon [name]="s.icon" [size]="16" /> {{ s.name }}</a>
+              }
+            </div>
+          }
+        </div>
+
+        <aside class="buy">
+          <div class="buy-card">
+            <p class="eyebrow">Price for 1 person</p>
+            <div class="price">
+              <strong>{{ it.price | inr }}</strong>
+              @if (it.mrp > it.price) {
+                <s>{{ it.mrp | inr }}</s>
+                <span class="badge badge--success">{{ off() }}% off</span>
+              }
+            </div>
+            @if (it.mrp > it.price) {
+              <p class="save">You save {{ it.mrp - it.price | inr }} on this {{ it.kind === 'package' ? 'checkup' : 'test' }}</p>
+            }
+            <div class="buy-actions">
+              <app-add-to-cart [item]="it" size="lg" />
+              <button type="button" class="btn btn--coral btn--lg" (click)="bookNow(it)">Book now</button>
+            </div>
+            <ul class="perks">
+              <li><app-icon name="home" [size]="18" /> Free home collection on orders above ₹999</li>
+              <li><app-icon name="bolt" [size]="18" /> Express slots — eMedic in 60 mins</li>
+              <li><app-icon name="refresh" [size]="18" /> Free reschedule & cancellation</li>
+              <li><app-icon name="whatsapp" [size]="18" /> Reports on WhatsApp & email</li>
+            </ul>
+          </div>
+        </aside>
+
+        <div class="main">
+      <section class="block">
+        <div class="block-head">
+          <h2>What's included</h2>
+          <span class="count">{{ it.parameterCount }} {{ it.parameterCount === 1 ? 'parameter' : 'parameters' }} · {{ it.groups.length }} {{ it.groups.length === 1 ? 'group' : 'groups' }}</span>
+        </div>
+        @for (g of it.groups; track g.name; let first = $first) {
+          <app-accordion-item [heading]="g.name" [meta]="g.parameters.length + (g.parameters.length === 1 ? ' test' : ' tests')" [open]="first">
+            <ul class="params">
+              @for (p of g.parameters; track p) {
+                <li><app-icon name="check" [size]="14" [stroke]="2.4" /> {{ p }}</li>
+              }
+            </ul>
+          </app-accordion-item>
+        }
+      </section>
+
+      <section class="block two">
+        <div class="info-card">
+          <h3><app-icon name="info" [size]="20" /> Preparation</h3>
+          <ul>
+            @for (p of it.preparation; track p) {
+              <li>{{ p }}</li>
+            }
+          </ul>
+        </div>
+        <div class="info-card">
+          <h3><app-icon name="users" [size]="20" /> Who should take this</h3>
+          <ul>
+            @for (w of it.whoShouldTake; track w) {
+              <li>{{ w }}</li>
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2>How it works</h2>
+        <ol class="steps">
+          @for (s of steps; track s.title; let i = $index) {
+            <li>
+              <span class="si"><app-icon [name]="s.icon" [size]="20" /></span>
+              <b>{{ s.title }}</b>
+              <small>{{ s.text }}</small>
+            </li>
+          }
+        </ol>
+      </section>
+
+      <section class="block">
+        <h2>Frequently asked</h2>
+        @for (f of faqs; track f.q) {
+          <app-accordion-item [heading]="f.q">{{ f.a }}</app-accordion-item>
+        }
+      </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  @if (related().length) {
+    <section class="section section--sand">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Frequently booked together</p>
+            <h2>You may also need</h2>
+          </div>
+        </div>
+        <div class="rail">
+          @for (r of related(); track r.id) {
+            <app-item-card [item]="r" />
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <div class="mbar">
+    <div>
+      <strong>{{ it.price | inr }}</strong>
+      @if (it.mrp > it.price) { <s>{{ it.mrp | inr }}</s> }
+    </div>
+    @if (cart.has(it.id)) {
+      <a routerLink="/cart" class="btn btn--coral">Go to cart <app-icon name="arrow-right" [size]="16" /></a>
+    } @else {
+      <app-add-to-cart [item]="it" size="lg" />
+    }
+  </div>
+} @else {
+  <div class="container page">
+    <app-empty-state icon="search" heading="We couldn't find that test" text="It may have been renamed or retired. Try searching for it instead.">
+      <a routerLink="/tests" class="btn">Browse all tests</a>
+    </app-empty-state>
+  </div>
+}

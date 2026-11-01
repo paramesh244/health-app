@@ -1,0 +1,93 @@
+:root {
+  /* Palette */
+  --ink: #0b2f35;
+  --teal-900: #0a262b;
+  --teal-800: #0f4048;
+  --teal-700: #155660;
+  --teal-600: #1b6b6f;
+  --teal-400: #4f9a96;
+  --teal-200: #b9d8d3;
+  --teal-100: #dcebe8;
+  --teal-50: #edf5f3;
+  --ivory: #faf6ef;
+  --ivory-2: #f6f0e5;
+  --sand: #f1e9dc;
+  --sand-2: #e7dccb;
+  --white: #ffffff;
+  --coral: #e4704f;
+  --coral-600: #cf5a3a;
+  --coral-100: #fbe4dc;
+  --gold: #c6a15b;
+  --gold-100: #f4ead6;
+
+  --text: #17262a;
+  --text-2: #3b4b4e;
+  --muted: #5e6e70;
+  --faint: #8a9799;
+  --line: #e6dfd2;
+  --line-2: #d9d0c0;
+
+  --success: #2e8b66;
+  --success-100: #ddf0e7;
+  --warn: #c98a1b;
+  --warn-100: #f9ecd2;
+  --danger: #bf4a3b;
+  --danger-100: #f7e0dc;
+
+  /* Type */
+  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-base: 0.9375rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: clamp(1.15rem, 1.05rem + 0.4vw, 1.3rem);
+  --fs-xl: clamp(1.4rem, 1.2rem + 0.8vw, 1.8rem);
+  --fs-2xl: clamp(1.8rem, 1.4rem + 1.6vw, 2.6rem);
+  --fs-3xl: clamp(2.3rem, 1.6rem + 3vw, 4.1rem);
+
+  /* Space (4pt) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+  --s-20: 80px;
+  --section-y: clamp(56px, 4vw + 32px, 104px);
+  --gutter: clamp(16px, 3vw, 32px);
+  --container: 1240px;
+
+  /* Shape */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  /* Elevation (teal-tinted) */
+  --sh-1: 0 1px 2px rgb(11 47 53 / 0.05), 0 1px 1px rgb(11 47 53 / 0.03);
+  --sh-2: 0 2px 4px rgb(11 47 53 / 0.04), 0 8px 24px -6px rgb(11 47 53 / 0.1);
+  --sh-3: 0 4px 10px rgb(11 47 53 / 0.05), 0 24px 48px -12px rgb(11 47 53 / 0.18);
+  --sh-ring: 0 0 0 4px rgb(27 107 111 / 0.18);
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 160ms;
+  --t: 240ms;
+
+  --header-h: 72px;
+  --bottom-nav-h: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t: 0ms;
+  }
+}

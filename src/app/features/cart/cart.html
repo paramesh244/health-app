@@ -1,0 +1,116 @@
+<div class="container page">
+  <p class="eyebrow">Step 1 of 2 · Review</p>
+  <h1 class="page-title">Your cart</h1>
+
+  @if (cart.isEmpty()) {
+    <app-empty-state icon="bag" heading="Your cart is empty" text="Add a health checkup or individual tests to get started. Free home collection on orders above ₹999.">
+      <a routerLink="/packages" class="btn">Explore checkups</a>
+      <a routerLink="/tests" class="btn btn--ghost">Browse tests</a>
+    </app-empty-state>
+  } @else {
+    <div class="layout">
+      <div class="items">
+        @if (toFree() > 0) {
+          <div class="nudge">
+            <app-icon name="home" [size]="20" />
+            <div class="nudge-text">
+              <p>Add <b>{{ toFree() | inr }}</b> more for <b>free home collection</b></p>
+              <span class="meter"><i [style.width.%]="(cart.bill().price / threshold) * 100"></i></span>
+            </div>
+          </div>
+        } @else {
+          <div class="nudge ok"><app-icon name="check-circle" [size]="20" /><p>Yay! Your order qualifies for <b>free home collection</b>.</p></div>
+        }
+
+        <ul class="list">
+          @for (item of cart.items(); track item.id) {
+            <li class="line">
+              <span class="kind" [class.pkg]="item.kind === 'package'"><app-icon [name]="item.kind === 'package' ? 'sparkle' : 'flask'" [size]="22" /></span>
+              <div class="line-main">
+                <a [routerLink]="['/', item.kind === 'package' ? 'packages' : 'tests', item.slug]" class="line-name">{{ item.name }}</a>
+                <p class="line-meta">
+                  <span>{{ item.parameterCount | count: 'parameter' }}</span>
+                  <span>Reports in {{ item.tatHours | tat }}</span>
+                  <span [class.fast]="item.fastingHours">{{ item.fastingHours ? item.fastingHours + 'h fasting' : 'No fasting' }}</span>
+                </p>
+              </div>
+              <div class="line-price">
+                <strong>{{ item.price | inr }}</strong>
+                @if (item.mrp > item.price) { <s>{{ item.mrp | inr }}</s> }
+              </div>
+              <button type="button" class="rm" (click)="cart.remove(item.id)" [attr.aria-label]="'Remove ' + item.name">
+                <app-icon name="trash" [size]="18" />
+              </button>
+            </li>
+          }
+        </ul>
+
+        <p class="per"><app-icon name="users" [size]="16" /> Prices are per person. You can add family members and assign tests to each of them in the next step.</p>
+
+        @if (suggestions().length) {
+          <section class="sugg">
+            <h2>Frequently added</h2>
+            @for (s of suggestions(); track s.id) {
+              <div class="sugg-row">
+                <div><b>{{ s.name }}</b><small>{{ s.parameterCount | count: 'parameter' }} · {{ s.price | inr }}</small></div>
+                <app-add-to-cart [item]="s" />
+              </div>
+            }
+          </section>
+        }
+      </div>
+
+      <aside class="summary">
+        <div class="card-s coupon">
+          <h2><app-icon name="tag" [size]="20" /> Offers & coupons</h2>
+          @if (cart.bill().couponCode) {
+            <div class="applied">
+              <app-icon name="check-circle" [size]="20" />
+              <div><b>{{ cart.bill().couponCode }}</b><small>{{ cart.bill().couponResult.message }}</small></div>
+              <button type="button" class="link" (click)="removeCoupon()">Remove</button>
+            </div>
+          } @else {
+            <form class="cform" (submit)="$event.preventDefault(); apply(couponInput())">
+              <input class="input" placeholder="Enter coupon code" [value]="couponInput()" (input)="couponInput.set($any($event.target).value); couponError.set('')" aria-label="Coupon code" />
+              <button type="submit" class="btn btn--sm">Apply</button>
+            </form>
+            @if (couponError()) {
+              <p class="field-error">{{ couponError() }}</p>
+            }
+            <button type="button" class="link small" (click)="showCoupons.set(!showCoupons())">
+              {{ showCoupons() ? 'Hide' : 'View' }} available coupons <app-icon [name]="showCoupons() ? 'chevron-up' : 'chevron-down'" [size]="14" />
+            </button>
+            @if (showCoupons()) {
+              <ul class="clist">
+                @for (c of coupons; track c.code) {
+                  <li>
+                    <div><span class="code">{{ c.code }}</span><b>{{ c.title }}</b><small>{{ c.description }}</small></div>
+                    <button type="button" class="btn btn--soft btn--sm" (click)="apply(c.code)">Apply</button>
+                  </li>
+                }
+              </ul>
+            }
+          }
+        </div>
+
+        <div class="card-s bill">
+          <h2>Bill summary</h2>
+          <dl>
+            <div><dt>Total MRP</dt><dd>{{ cart.bill().mrp | inr }}</dd></div>
+            <div class="green"><dt>Discount on MRP</dt><dd>− {{ cart.bill().discount | inr }}</dd></div>
+            @if (cart.bill().coupon) {
+              <div class="green"><dt>Coupon ({{ cart.bill().couponCode }})</dt><dd>− {{ cart.bill().coupon | inr }}</dd></div>
+            }
+            <div><dt>Home collection</dt><dd>@if (cart.bill().collectionFee) { {{ cart.bill().collectionFee | inr }} } @else { <span class="free">FREE</span> }</dd></div>
+          </dl>
+          <div class="total"><span>To pay</span><strong>{{ cart.bill().total | inr }}</strong></div>
+          <p class="saved"><app-icon name="sparkle" [size]="16" /> You're saving {{ cart.bill().discount + cart.bill().coupon | inr }} on this order</p>
+          <button type="button" class="btn btn--coral btn--lg btn--block" (click)="checkout()">
+            Choose patients & slot <app-icon name="arrow-right" [size]="18" />
+          </button>
+          <p class="secure"><app-icon name="lock" [size]="14" /> Secure checkout · Free cancellation</p>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

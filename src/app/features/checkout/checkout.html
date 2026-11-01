@@ -1,0 +1,245 @@
+<div class="container page">
+  @if (cart.isEmpty()) {
+    <app-empty-state icon="bag" heading="Nothing to check out" text="Your cart is empty. Add tests or a checkup to book a collection.">
+      <a routerLink="/packages" class="btn">Explore checkups</a>
+    </app-empty-state>
+  } @else {
+    <div class="top">
+      <a routerLink="/cart" class="back"><app-icon name="arrow-left" [size]="18" /> Cart</a>
+      <app-stepper [steps]="steps" [current]="step()" (go)="goTo($event)" />
+    </div>
+
+    <div class="layout">
+      <div class="main">
+        @switch (step()) {
+          <!-- STEP 1: PATIENTS -->
+          @case (0) {
+            <section class="panel rise">
+              <h1 class="h">Who is getting tested?</h1>
+              <p class="muted">Select one or more people. Each will be charged per test assigned.</p>
+
+              <div class="people">
+                @for (p of family.members(); track p.id) {
+                  <button type="button" class="option person" [class.is-selected]="selected().includes(p.id)" (click)="togglePatient(p.id)">
+                    <span class="check" [class.is-on]="selected().includes(p.id)"><app-icon name="check" [size]="12" [stroke]="3" /></span>
+                    <span class="av" [attr.data-g]="p.gender">{{ p.name.charAt(0) }}</span>
+                    <span class="pinfo"><b>{{ p.name }}</b><small>{{ p.relation }} · {{ p.gender }}, {{ p.age }}y</small></span>
+                  </button>
+                }
+                <button type="button" class="option add" (click)="addingPatient.set(!addingPatient())" [attr.aria-expanded]="addingPatient()">
+                  <span class="av plus"><app-icon name="plus" [size]="18" /></span>
+                  <span class="pinfo"><b>Add family member</b><small>Parents, partner, kids…</small></span>
+                </button>
+              </div>
+
+              @if (addingPatient()) {
+                <div class="inline-form rise">
+                  <h3>New family member</h3>
+                  <app-patient-form (saved)="addPatient($event)">
+                    <button type="button" class="btn btn--ghost" (click)="addingPatient.set(false)">Cancel</button>
+                  </app-patient-form>
+                </div>
+              }
+
+              @if (selectedPatients().length > 1) {
+                <div class="matrix-wrap rise">
+                  <h3>Assign tests to each person</h3>
+                  <p class="muted small">Untick a box if someone doesn't need that test.</p>
+                  <div class="matrix" role="table">
+                    <div class="mrow mhead" role="row">
+                      <span role="columnheader">Test</span>
+                      @for (p of selectedPatients(); track p.id) {
+                        <span role="columnheader" class="mp">{{ p.name.split(' ')[0] }}</span>
+                      }
+                    </div>
+                    @for (l of lines(); track l.item.id) {
+                      <div class="mrow" role="row" [class.warn]="!l.patientIds.length">
+                        <span role="cell" class="mname">{{ l.item.name }}<small>{{ l.item.price | inr }} each</small></span>
+                        @for (p of selectedPatients(); track p.id) {
+                          <span role="cell" class="mp">
+                            <button type="button" class="check" [class.is-on]="has(l.item.id, p.id)" (click)="toggleCell(l.item.id, p.id)" [attr.aria-pressed]="has(l.item.id, p.id)" [attr.aria-label]="l.item.name + ' for ' + p.name">
+                              <app-icon name="check" [size]="12" [stroke]="3" />
+                            </button>
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </section>
+          }
+
+          <!-- STEP 2: COLLECTION -->
+          @case (1) {
+            <section class="panel rise">
+              <h1 class="h">How would you like to give your sample?</h1>
+              <div class="modes">
+                <button type="button" class="option mode" [class.is-selected]="mode() === 'home'" (click)="setMode('home')">
+                  <span class="mi"><app-icon name="home" [size]="24" /></span>
+                  <span><b>Home collection</b><small>eMedic visits you · {{ bill().collectionFee ? '₹99 fee under ₹999' : 'Free for this order' }}</small></span>
+                  <span class="radio-dot"></span>
+                </button>
+                <button type="button" class="option mode" [class.is-selected]="mode() === 'lab'" (click)="setMode('lab')">
+                  <span class="mi"><app-icon name="building" [size]="24" /></span>
+                  <span><b>Visit a centre</b><small>{{ location.centres().length }} centres in {{ location.city().name }}</small></span>
+                  <span class="radio-dot"></span>
+                </button>
+              </div>
+
+              @if (mode() === 'home') {
+                <h3 class="sub">Collection address</h3>
+                <div class="list">
+                  @for (a of addresses.addresses(); track a.id) {
+                    <button type="button" class="option" [class.is-selected]="addressId() === a.id" (click)="addressId.set(a.id)">
+                      <span class="radio-dot"></span>
+                      <span class="addr">
+                        <b><app-icon [name]="a.label === 'Home' ? 'home' : a.label === 'Work' ? 'building' : 'pin'" [size]="16" /> {{ a.label }}</b>
+                        <small>{{ a.line1 }}{{ a.line2 ? ', ' + a.line2 : '' }}, {{ a.city }} – {{ a.pincode }}</small>
+                        @if (a.landmark) { <small class="lm">Landmark: {{ a.landmark }}</small> }
+                      </span>
+                    </button>
+                  }
+                  <button type="button" class="option add-row" (click)="addingAddress.set(!addingAddress())" [attr.aria-expanded]="addingAddress()">
+                    <app-icon name="plus" [size]="18" /> Add a new address
+                  </button>
+                </div>
+                @if (addingAddress()) {
+                  <div class="inline-form rise">
+                    <h3>New address</h3>
+                    <app-address-form (saved)="addAddress($event)">
+                      <button type="button" class="btn btn--ghost" (click)="addingAddress.set(false)">Cancel</button>
+                    </app-address-form>
+                  </div>
+                }
+              } @else {
+                <div class="sub-row">
+                  <h3 class="sub">Centres in {{ location.city().name }}</h3>
+                  <button type="button" class="link small" (click)="ui.openLocation()">Change city</button>
+                </div>
+                <div class="list">
+                  @for (c of location.centres(); track c.id) {
+                    <button type="button" class="option" [class.is-selected]="centreId() === c.id" (click)="centreId.set(c.id)">
+                      <span class="radio-dot"></span>
+                      <span class="addr">
+                        <b>{{ c.name }} <span class="badge badge--neutral">{{ c.distanceKm }} km</span></b>
+                        <small>{{ c.address }}</small>
+                        <small class="lm"><app-icon name="clock" [size]="13" /> {{ c.timings }}</small>
+                      </span>
+                    </button>
+                  }
+                </div>
+              }
+            </section>
+          }
+
+          <!-- STEP 3: SLOT -->
+          @case (2) {
+            <section class="panel rise">
+              <h1 class="h">Pick a {{ mode() === 'home' ? 'collection' : 'visit' }} slot</h1>
+              <p class="muted">{{ mode() === 'home' ? 'Our eMedic will arrive within the selected hour.' : 'Walk in any time within your slot — no queue.' }}</p>
+              <app-slot-picker [mode]="mode()" [fastingHours]="maxFasting()" [(value)]="slot" />
+            </section>
+          }
+
+          <!-- STEP 4: REVIEW & PAY -->
+          @case (3) {
+            <section class="panel rise">
+              <h1 class="h">Review & pay</h1>
+              <div class="review">
+                <div class="rv">
+                  <span class="rv-i"><app-icon name="users" [size]="20" /></span>
+                  <div><small>Patients</small><b>{{ patientNames() }}</b></div>
+                  <button type="button" class="link small" (click)="step.set(0)">Edit</button>
+                </div>
+                <div class="rv">
+                  <span class="rv-i"><app-icon [name]="mode() === 'home' ? 'home' : 'building'" [size]="20" /></span>
+                  <div>
+                    <small>{{ mode() === 'home' ? 'Home collection at' : 'Lab visit at' }}</small>
+                    @if (mode() === 'home') {
+                      <b>{{ address()?.line1 }}, {{ address()?.city }} – {{ address()?.pincode }}</b>
+                    } @else {
+                      <b>{{ centre()?.name }}, {{ centre()?.address }}</b>
+                    }
+                  </div>
+                  <button type="button" class="link small" (click)="step.set(1)">Edit</button>
+                </div>
+                <div class="rv">
+                  <span class="rv-i"><app-icon name="calendar" [size]="20" /></span>
+                  <div>
+                    <small>Slot</small>
+                    @if (slot(); as s) {
+                      <b>{{ s.date | relDay: true }} · {{ s.start | time12 }} – {{ s.end | time12 }} @if (s.express) { <span class="badge badge--coral">Express</span> }</b>
+                    }
+                  </div>
+                  <button type="button" class="link small" (click)="step.set(2)">Edit</button>
+                </div>
+              </div>
+
+              @if (maxFasting()) {
+                <div class="prep"><app-icon name="moon" [size]="18" /><p><b>Preparation:</b> fast for at least {{ maxFasting() }} hours before your slot. Water is fine.</p></div>
+              }
+
+              <h3 class="sub">Payment method</h3>
+              <div class="list">
+                @for (m of [{ k: 'upi', i: 'upi', t: 'UPI', s: 'GPay, PhonePe, Paytm & more' }, { k: 'card', i: 'card', t: 'Credit / debit card', s: 'Visa, Mastercard, RuPay, Amex' }, { k: 'cash', i: 'cash', t: 'Pay at collection', s: 'Cash or UPI to the eMedic' }]; track m.k) {
+                  <button type="button" class="option pay" [class.is-selected]="payment() === m.k" (click)="payment.set($any(m.k))">
+                    <span class="radio-dot"></span>
+                    <span class="mi sm"><app-icon [name]="m.i" [size]="20" /></span>
+                    <span><b>{{ m.t }}</b><small>{{ m.s }}</small></span>
+                  </button>
+                }
+              </div>
+              <p class="secure"><app-icon name="lock" [size]="14" /> Payments are simulated in this demo — no money will be charged.</p>
+            </section>
+          }
+        }
+      </div>
+
+      <aside class="side">
+        <div class="summary">
+          <h2>Order summary</h2>
+          <ul class="sum-lines">
+            @for (l of lines(); track l.item.id) {
+              <li>
+                <span class="sl-name">{{ l.item.name }}<small>{{ l.patientIds.length }} × {{ l.item.price | inr }}</small></span>
+                <b>{{ l.item.price * l.patientIds.length | inr }}</b>
+              </li>
+            }
+          </ul>
+          <dl>
+            <div><dt>Total MRP</dt><dd>{{ bill().mrp | inr }}</dd></div>
+            <div class="green"><dt>Discount</dt><dd>− {{ bill().discount | inr }}</dd></div>
+            @if (bill().coupon) {
+              <div class="green"><dt>Coupon {{ bill().couponCode }}</dt><dd>− {{ bill().coupon | inr }}</dd></div>
+            } @else if (cart.couponCode() && !bill().couponResult.ok) {
+              <div class="warn-row"><dt>{{ cart.couponCode() }}</dt><dd>{{ bill().couponResult.message }}</dd></div>
+            }
+            <div><dt>{{ mode() === 'home' ? 'Home collection' : 'Lab visit' }}</dt><dd>@if (bill().collectionFee) { {{ bill().collectionFee | inr }} } @else { <span class="free">FREE</span> }</dd></div>
+          </dl>
+          <div class="total"><span>Total</span><strong>{{ bill().total | inr }}</strong></div>
+          <button type="button" class="btn btn--coral btn--lg btn--block cta" [disabled]="!canContinue()" (click)="next()">
+            @if (placing()) {
+              <span class="spin"></span> Confirming booking…
+            } @else if (step() < 3) {
+              Continue <app-icon name="arrow-right" [size]="18" />
+            } @else {
+              {{ payment() === 'cash' ? 'Confirm booking' : 'Pay ' + (bill().total | inr) }}
+            }
+          </button>
+          @if (blocker()) {
+            <p class="blocker">{{ blocker() }}</p>
+          }
+        </div>
+      </aside>
+    </div>
+
+    <div class="mbar">
+      <div><small>Total</small><strong>{{ bill().total | inr }}</strong></div>
+      <button type="button" class="btn btn--coral" [disabled]="!canContinue()" (click)="next()">
+        @if (placing()) { <span class="spin"></span> } @else if (step() < 3) { Continue } @else { {{ payment() === 'cash' ? 'Confirm' : 'Pay now' }} }
+        <app-icon name="arrow-right" [size]="16" />
+      </button>
+    </div>
+  }
+</div>

@@ -25,6 +25,9 @@
               }
             ],
             "styles": [
+              "src/styles/tokens.css",
+              "src/styles/base.css",
+              "src/styles/components.css",
               "src/styles.css"
             ]
           },
@@ -33,13 +36,13 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "700kB",
+                  "maximumError": "1.5MB"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "4kB",
-                  "maximumError": "8kB"
+                  "maximumWarning": "16kB",
+                  "maximumError": "32kB"
                 }
               ],
               "outputHashing": "all"
@@ -82,11 +85,17 @@
               }
             ],
             "styles": [
+              "src/styles/tokens.css",
+              "src/styles/base.css",
+              "src/styles/components.css",
               "src/styles.css"
             ]
           }
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }

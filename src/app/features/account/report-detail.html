@@ -1,0 +1,92 @@
+@if (state().loading) {
+  <div class="skeleton" style="height: 160px; border-radius: 24px"></div>
+  <div class="skeleton" style="height: 320px; border-radius: 24px; margin-top: 16px"></div>
+} @else if (report(); as r) {
+  <div class="bar no-print">
+    <a routerLink="/account/reports" class="back"><app-icon name="arrow-left" [size]="16" /> All reports</a>
+    <div class="acts">
+      <a class="btn btn--soft btn--sm" [href]="shareUrl(r)" target="_blank" rel="noopener"><app-icon name="whatsapp" [size]="16" /> Share</a>
+      <button type="button" class="btn btn--sm" (click)="print()"><app-icon name="download" [size]="16" /> Download PDF</button>
+    </div>
+  </div>
+
+  <article class="sheet">
+    <header class="sheet-head">
+      <div class="brandline">
+        <app-logo />
+        <span class="muted xs">NABL accredited · ISO 15189</span>
+      </div>
+      <h2>{{ r.title }}</h2>
+      <dl class="meta">
+        <div><dt>Patient</dt><dd>{{ r.patientName }}</dd></div>
+        <div><dt>Age / Sex</dt><dd>{{ r.patientAge }}y / {{ r.patientGender }}</dd></div>
+        <div><dt>Report ID</dt><dd>{{ r.id }}</dd></div>
+        <div><dt>Collected</dt><dd>{{ r.collectedAt | date: 'd MMM y, h:mm a' }}</dd></div>
+        <div><dt>Reported</dt><dd>{{ r.reportedAt | date: 'd MMM y, h:mm a' }}</dd></div>
+        <div><dt>Booking</dt><dd>{{ r.bookingId }}</dd></div>
+      </dl>
+    </header>
+
+    <section class="summary" [class.ok]="!flagged().length">
+      <div class="sum-score">
+        <b>{{ total() - flagged().length }}<small>/{{ total() }}</small></b>
+        <span>parameters in range</span>
+      </div>
+      <div class="sum-text">
+        @if (flagged().length) {
+          <h3>{{ flagged().length }} {{ flagged().length === 1 ? 'value needs' : 'values need' }} attention</h3>
+          <div class="flags">
+            @for (p of flagged(); track p.name) {
+              <span class="fchip" [class]="'fchip ' + flag(p)">{{ p.name }} <b>{{ flag(p) === 'high' ? '↑' : '↓' }} {{ p.value }}</b></span>
+            }
+          </div>
+          <p class="muted xs">Share this report with your doctor. A free physician consult is included with your booking.</p>
+        } @else {
+          <h3>Everything looks within range</h3>
+          <p class="muted small">Keep up the good habits and re-test annually.</p>
+        }
+      </div>
+    </section>
+
+    @for (s of r.sections; track s.name) {
+      <section class="sec">
+        <h3>{{ s.name }}</h3>
+        <div class="table" role="table">
+          <div class="tr th" role="row">
+            <span role="columnheader">Test</span>
+            <span role="columnheader">Result</span>
+            <span role="columnheader" class="hide-sm">Range</span>
+            <span role="columnheader">Reference</span>
+          </div>
+          @for (p of s.parameters; track p.name) {
+            <div class="tr" role="row" [class]="'tr ' + flag(p)">
+              <span role="cell" class="pname">{{ p.name }}</span>
+              <span role="cell" class="val">
+                <b>{{ p.value }}</b> <small>{{ p.unit }}</small>
+                @if (flag(p) !== 'normal') { <span class="tag">{{ flag(p) === 'high' ? 'High' : 'Low' }}</span> }
+              </span>
+              <span role="cell" class="hide-sm"><span class="range"><i [style.left.%]="position(p)"></i></span></span>
+              <span role="cell" class="ref">{{ p.low }} – {{ p.high }} <small>{{ p.unit }}</small></span>
+              @if (p.note) {
+                <p class="note" role="cell"><app-icon name="info" [size]="14" /> {{ p.note }}</p>
+              }
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    <footer class="sign">
+      <div>
+        <span class="sig">{{ r.doctor.split(',')[0] }}</span>
+        <small>{{ r.doctor }}</small>
+        <small>Electronically verified</small>
+      </div>
+      <p class="xs muted">This report is for clinical reference and must be interpreted by a registered medical practitioner. — {{ brand.name }}</p>
+    </footer>
+  </article>
+} @else {
+  <app-empty-state icon="report" heading="Report not found" text="It may belong to another account.">
+    <a routerLink="/account/reports" class="btn">Back to reports</a>
+  </app-empty-state>
+}

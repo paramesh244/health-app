@@ -1,0 +1,49 @@
+.back { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); margin-bottom: 16px; }
+.back:hover { color: var(--ink); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+.head h2 { font-size: var(--fs-xl); margin: 10px 0 4px; }
+.head-actions { display: flex; gap: 8px; }
+.grid2 { display: grid; gap: 16px; }
+@media (min-width: 1100px) { .grid2 { grid-template-columns: 1fr 1fr; align-items: start; } }
+.stack { gap: 16px; }
+.panel h3 { font-family: var(--font-sans); font-size: var(--fs-md); font-weight: 700; margin-bottom: 18px; }
+.cancelled { display: flex; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); background: var(--danger-100); color: var(--danger); font-size: var(--fs-sm); margin-bottom: 16px; }
+
+.tl { position: relative; margin-bottom: 8px; }
+.tl li { position: relative; display: flex; gap: 16px; padding-bottom: 22px; }
+.tl li:not(:last-child)::before { content: ''; position: absolute; left: 11px; top: 26px; bottom: 2px; width: 2px; background: var(--line); }
+.tl li.done:not(:last-child)::before { background: var(--teal-600); }
+.dot { width: 24px; height: 24px; border-radius: 50%; flex: none; display: grid; place-items: center; border: 2px solid var(--line-2); background: var(--white); color: var(--white); }
+.done .dot { background: var(--teal-600); border-color: var(--teal-600); }
+.current .dot { border-color: var(--coral); box-shadow: 0 0 0 5px var(--coral-100); background: var(--coral); }
+.tl b { display: block; font-size: var(--fs-sm); }
+.todo b { color: var(--faint); font-weight: 600; }
+.tl small { font-size: var(--fs-xs); color: var(--muted); }
+.tl p { font-size: var(--fs-xs); color: var(--text-2); margin-top: 2px; }
+.live { display: flex; align-items: center; gap: 8px; color: var(--coral-600) !important; font-weight: 600; }
+.pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: ping 1.4s infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgb(228 112 79 / 0.6); } 100% { box-shadow: 0 0 0 10px rgb(228 112 79 / 0); } }
+
+.emedic { display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, var(--teal-50), var(--white)); }
+.e-av { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--teal-600); color: var(--white); font-family: var(--font-display); font-size: 1.4rem; flex: none; }
+.e-info { flex: 1; display: flex; flex-direction: column; }
+.e-info small { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: var(--teal-600); }
+
+.details, .bill { margin: 0; display: grid; gap: 12px; font-size: var(--fs-sm); }
+.details div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
+.details dt { display: flex; align-items: center; gap: 6px; color: var(--muted); align-self: start; }
+.details dd { margin: 0; font-weight: 500; }
+.mod { display: flex; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line-2); }
+.lines { display: grid; gap: 12px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--line); }
+.lines li { display: flex; justify-content: space-between; gap: 12px; font-size: var(--fs-sm); }
+.lines li div { display: flex; flex-direction: column; }
+.lines small { color: var(--muted); font-size: var(--fs-xs); }
+.bill div { display: flex; justify-content: space-between; }
+.bill dd { margin: 0; font-weight: 600; }
+.bill .green dd { color: var(--success); }
+.bill .tot { padding-top: 12px; border-top: 1.5px dashed var(--line-2); font-weight: 700; }
+.bill .tot dd { font-size: var(--fs-md); }
+.reasons { display: grid; gap: 8px; margin-top: 14px; }
+.reasons .option { align-items: center; padding: 12px 14px; font-size: var(--fs-sm); }
+.modal-foot { display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px 24px; border-top: 1px solid var(--line); }
+@media (max-width: 479px) { .modal-foot .btn { flex: 1; padding: 0 12px; } }

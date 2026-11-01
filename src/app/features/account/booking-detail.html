@@ -1,0 +1,126 @@
+@if (booking(); as b) {
+  <a routerLink="/account/bookings" class="back"><app-icon name="arrow-left" [size]="16" /> All bookings</a>
+
+  <header class="head">
+    <div>
+      <span [class]="status[b.status].tone">{{ status[b.status].label }}</span>
+      <h2>{{ b.mode === 'home' ? 'Home collection' : 'Lab visit' }} · {{ b.slot.date | relDay: true }}</h2>
+      <p class="muted">Booking #{{ b.id }} · placed {{ b.createdAt | date: 'd MMM, h:mm a' }}</p>
+    </div>
+    <div class="head-actions">
+      @if (active()) {
+        <button type="button" class="btn btn--ghost btn--sm" (click)="addToCalendar()"><app-icon name="calendar" [size]="16" /> Calendar</button>
+      }
+      <a class="btn btn--soft btn--sm" [href]="brand.whatsappUrl('Hi, I need help with booking ' + b.id)" target="_blank" rel="noopener"><app-icon name="whatsapp" [size]="16" /> Help</a>
+    </div>
+  </header>
+
+  <div class="grid2">
+    <section class="panel">
+      <h3>Live status</h3>
+      @if (b.status === 'cancelled') {
+        <div class="cancelled"><app-icon name="alert" [size]="18" /> Cancelled — {{ b.cancelReason }}. Any payment will be refunded in 5–7 working days.</div>
+      }
+      <ol class="tl">
+        @for (t of timeline(); track t.label) {
+          <li [class]="t.state">
+            <span class="dot">@if (t.state === 'done') { <app-icon name="check" [size]="12" [stroke]="3" /> }</span>
+            <div>
+              <b>{{ t.label }}</b>
+              @if (t.at) { <small>{{ t.at | date: 'EEE d MMM, h:mm a' }}</small> }
+              @if (t.note) { <p>{{ t.note }}</p> }
+              @if (t.state === 'current' && b.status === 'booked') { <p class="live"><span class="pulse"></span> Assigning the nearest eMedic…</p> }
+            </div>
+          </li>
+        }
+      </ol>
+      @if (b.status === 'report-ready' && b.reportIds?.length) {
+        <a routerLink="/account/reports" class="btn btn--teal btn--block"><app-icon name="report" [size]="18" /> View reports</a>
+      }
+    </section>
+
+    <div class="stack">
+      @if (b.emedic; as e) {
+        <section class="panel emedic">
+          <span class="e-av">{{ e.name.charAt(0) }}</span>
+          <div class="e-info">
+            <small>Your eMedic</small>
+            <b>{{ e.name }}</b>
+            <span class="muted xs">★ {{ e.rating }} · {{ e.collections.toLocaleString('en-IN') }} collections · Vaccinated</span>
+          </div>
+          @if (active()) {
+            <a class="btn btn--icon btn--soft" [href]="'tel:' + e.phone" aria-label="Call eMedic"><app-icon name="phone" [size]="18" /></a>
+          }
+        </section>
+      }
+
+      <section class="panel">
+        <h3>Details</h3>
+        <dl class="details">
+          <div><dt><app-icon name="clock" [size]="16" /> Slot</dt><dd>{{ b.slot.date | relDay: true }}, {{ b.slot.start | time12 }} – {{ b.slot.end | time12 }}</dd></div>
+          @if (b.address; as a) {
+            <div><dt><app-icon name="home" [size]="16" /> Address</dt><dd>{{ a.line1 }}, {{ a.line2 }}, {{ a.city }} – {{ a.pincode }}</dd></div>
+          }
+          @if (b.centre; as c) {
+            <div><dt><app-icon name="building" [size]="16" /> Centre</dt><dd>{{ c.name }}<br /><span class="muted">{{ c.address }} · {{ c.timings }}</span></dd></div>
+          }
+        </dl>
+        @if (canModify()) {
+          <div class="mod">
+            <button type="button" class="btn btn--ghost btn--sm" (click)="rescheduleOpen.set(true)"><app-icon name="refresh" [size]="16" /> Reschedule</button>
+            <button type="button" class="btn btn--danger btn--sm" (click)="cancelOpen.set(true)">Cancel booking</button>
+          </div>
+        }
+      </section>
+
+      <section class="panel">
+        <h3>Tests & patients</h3>
+        <ul class="lines">
+          @for (l of b.lines; track l.itemId) {
+            <li>
+              <div>
+                <b>{{ l.name }}</b>
+                <small>
+                  @for (pid of l.patientIds; track pid; let last = $last) { {{ patientName(pid) }}@if (!last) {, } }
+                </small>
+              </div>
+              <span>{{ l.price * l.patientIds.length | inr }}</span>
+            </li>
+          }
+        </ul>
+        <dl class="bill">
+          <div><dt>MRP</dt><dd>{{ b.bill.mrp | inr }}</dd></div>
+          <div class="green"><dt>Discount</dt><dd>− {{ b.bill.discount | inr }}</dd></div>
+          @if (b.bill.coupon) { <div class="green"><dt>Coupon {{ b.bill.couponCode }}</dt><dd>− {{ b.bill.coupon | inr }}</dd></div> }
+          @if (b.bill.collectionFee) { <div><dt>Collection fee</dt><dd>{{ b.bill.collectionFee | inr }}</dd></div> }
+          <div class="tot"><dt>{{ b.payment.paid ? 'Paid via ' + b.payment.method.toUpperCase() : 'Pay at collection' }}</dt><dd>{{ b.bill.total | inr }}</dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>
+
+  <app-modal [(open)]="rescheduleOpen" heading="Pick a new slot" eyebrow="Reschedule" size="lg">
+    <app-slot-picker [mode]="b.mode" [fastingHours]="0" [(value)]="newSlot" />
+    <div class="modal-foot" modal-footer>
+      <button type="button" class="btn btn--ghost" (click)="rescheduleOpen.set(false)">Keep current slot</button>
+      <button type="button" class="btn" [disabled]="!newSlot()" (click)="confirmReschedule()">Confirm new slot</button>
+    </div>
+  </app-modal>
+
+  <app-modal [(open)]="cancelOpen" heading="Cancel this booking?" eyebrow="Booking #{{ b.id }}" size="sm">
+    <p class="muted small">Free cancellation. Tell us why so we can improve.</p>
+    <div class="reasons">
+      @for (r of reasons; track r) {
+        <button type="button" class="option" [class.is-selected]="reason() === r" (click)="reason.set(r)"><span class="radio-dot"></span> {{ r }}</button>
+      }
+    </div>
+    <div class="modal-foot" modal-footer>
+      <button type="button" class="btn btn--ghost" (click)="cancelOpen.set(false)">Go back</button>
+      <button type="button" class="btn btn--coral" (click)="confirmCancel()">Cancel booking</button>
+    </div>
+  </app-modal>
+} @else {
+  <app-empty-state icon="calendar" heading="Booking not found" text="It may belong to a different account or device.">
+    <a routerLink="/account/bookings" class="btn">Back to bookings</a>
+  </app-empty-state>
+}

@@ -1,0 +1,86 @@
+<div class="wrap">
+  <aside class="art" aria-hidden="true">
+    <app-logo class="inverse" />
+    <div class="art-copy">
+      <h2>Your family's health, <em>beautifully organised.</em></h2>
+      <ul>
+        <li><app-icon name="calendar" [size]="18" /> Track every booking and eMedic in real time</li>
+        <li><app-icon name="report" [size]="18" /> All reports in one place, with smart highlights</li>
+        <li><app-icon name="users" [size]="18" /> Book for parents, partner and kids together</li>
+      </ul>
+    </div>
+    <div class="art-card">
+      <span class="ac-icon"><app-icon name="shield-check" [size]="22" /></span>
+      <p><b>Your data is private.</b> Reports are encrypted and only visible to you.</p>
+    </div>
+  </aside>
+
+  <section class="form-side">
+    <div class="form-card">
+      @if (step() === 'phone') {
+        <p class="eyebrow">Welcome</p>
+        <h1>Log in or sign up</h1>
+        <p class="muted">We'll send a one-time code to verify your number.</p>
+        <form (submit)="$event.preventDefault(); sendOtp()">
+          <label class="field-label" for="phone">Mobile number</label>
+          <div class="phone" [class.err]="error()">
+            <span class="cc">🇮🇳 +91</span>
+            <input
+              id="phone"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel-national"
+              maxlength="10"
+              placeholder="98765 43210"
+              [value]="phone()"
+              (input)="onPhone($event)"
+              autofocus
+            />
+          </div>
+          @if (error()) {
+            <p class="field-error" role="alert">{{ error() }}</p>
+          }
+          <button class="btn btn--lg btn--block" type="submit" [disabled]="busy() || phone().length !== 10">
+            @if (busy()) { <span class="spin"></span> Sending code… } @else { Get OTP <app-icon name="arrow-right" [size]="18" /> }
+          </button>
+        </form>
+        <p class="legal">By continuing you agree to {{ brand.name }}'s Terms and Privacy Policy.</p>
+      } @else {
+        <button type="button" class="back" (click)="step.set('phone')"><app-icon name="arrow-left" [size]="18" /> Change number</button>
+        <p class="eyebrow">Verify</p>
+        <h1>Enter the 6-digit code</h1>
+        <p class="muted">Sent to <b>+91 {{ phone() }}</b></p>
+        <div class="otp" [class.err]="error()" role="group" aria-label="One-time password">
+          @for (d of otp(); track $index; let i = $index) {
+            <input
+              #box
+              type="text"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              maxlength="6"
+              [value]="d"
+              (input)="onDigit(i, $event)"
+              (keydown)="onBackspace(i, $event)"
+              [attr.aria-label]="'Digit ' + (i + 1)"
+            />
+          }
+        </div>
+        @if (error()) {
+          <p class="field-error" role="alert">{{ error() }}</p>
+        }
+        <div class="demo">
+          <app-icon name="info" [size]="16" />
+          <span>Demo mode: any 6 digits work.</span>
+          <button type="button" class="link" (click)="fillDemo()">Use {{ demoOtp }}</button>
+        </div>
+        <button class="btn btn--lg btn--block" type="button" [disabled]="busy() || otp().join('').length !== 6" (click)="verify()">
+          @if (busy()) { <span class="spin"></span> Verifying… } @else { Verify & continue }
+        </button>
+        <p class="resend">
+          Didn't get it?
+          @if (resendIn() > 0) { <span>Resend in 0:{{ resendIn().toString().padStart(2, '0') }}</span> } @else { <button type="button" class="link" (click)="resend()">Resend code</button> }
+        </p>
+      }
+    </div>
+  </section>
+</div>
