@@ -7,16 +7,18 @@ import { LocationService } from '../../core/services/location.service';
 import { UiService } from '../../core/services/ui.service';
 import { CENTRES } from '../../data/mock/cities-centres';
 import { FAQS, TESTIMONIALS } from '../../data/mock/content';
+import { MEDIA } from '../../data/mock/media';
 import { AccordionItem } from '../../shared/components/accordion';
 import { Icon } from '../../shared/components/icon';
 import { ItemCard } from '../../shared/components/item-card';
+import { PhotoImg } from '../../shared/components/photo';
 import { Rating } from '../../shared/components/rating';
 import { SkeletonCards } from '../../shared/components/skeleton-card';
 import { InrPipe } from '../../shared/pipes/format.pipes';
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, Icon, ItemCard, SkeletonCards, AccordionItem, Rating, InrPipe],
+  imports: [RouterLink, Icon, ItemCard, SkeletonCards, AccordionItem, Rating, PhotoImg, InrPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.css',
@@ -28,30 +30,44 @@ export class Home {
   protected readonly ui = inject(UiService);
   private readonly router = inject(Router);
 
+  protected readonly media = MEDIA;
   protected readonly mode = signal<'home' | 'lab'>('home');
   protected readonly featured = toSignal(this.catalog.featuredPackages());
   protected readonly popular = toSignal(this.catalog.popularTests());
   protected readonly seasonal = toSignal(this.catalog.seasonal());
 
-  protected readonly testimonials = TESTIMONIALS;
+  protected readonly audiences = this.catalog.audiences.map((a) => ({ ...a, photo: MEDIA.audience[a.slug] }));
+  protected readonly testimonials = TESTIMONIALS.map((t, i) => ({ ...t, photo: MEDIA.people[i % MEDIA.people.length] }));
   protected readonly faqs = FAQS.slice(0, 6).map((f) => ({ ...f, q: f.q.replace('{brand}', this.brand.name) }));
   protected readonly centreCount = CENTRES.length;
   protected readonly quick = ['Full body checkup', 'Thyroid', 'Vitamin D', 'Diabetes'];
 
+  protected readonly trust = [
+    { icon: 'award', title: 'Own NABL-accredited labs', text: 'Nothing is outsourced' },
+    { icon: 'users', title: '1M+ families served', text: 'Across six cities' },
+    { icon: 'bolt', title: 'eMedic within 60 minutes', text: 'Express slots, every day' },
+    { icon: 'report', title: 'Reports in 6 hours', text: 'Verified by a pathologist' },
+  ];
+
   protected readonly steps = [
-    { icon: 'calendar', title: 'Book in 60 seconds', text: 'Pick tests or a checkup, add family members and choose a slot that suits you.' },
-    { icon: 'scooter', title: 'eMedic at your door', text: 'A certified eMedic arrives in as little as 60 minutes with a sealed, single-use kit.' },
-    { icon: 'microscope', title: 'Processed in our own labs', text: 'Samples travel in a temperature-controlled chain to our NABL-accredited labs.' },
-    { icon: 'report', title: 'Smart digital reports', text: 'Doctor-verified reports on WhatsApp and email — with out-of-range values highlighted.' },
+    { title: 'Book in a minute', text: 'Pick a checkup or tests, add family members, and choose a slot from 6 AM to 9 PM.' },
+    { title: 'An eMedic comes to you', text: 'A trained eMedic arrives with a sealed, single-use kit and draws everything in one prick.' },
+    { title: 'Processed in our own labs', text: 'Samples travel cold-chained to our accredited labs, the same day.' },
+    { title: 'Reports on your phone', text: 'Doctor-verified reports arrive on WhatsApp and email, with anything unusual flagged.' },
   ];
 
   protected readonly reasons = [
-    { icon: 'bolt', title: 'Reports in 6 hours', text: 'The fastest turnaround on routine tests, so you never wait for answers.' },
-    { icon: 'syringe', title: 'Single, painless prick', text: 'eMedics with 100+ hours of training. All tests from one draw.' },
-    { icon: 'shield-check', title: 'Own accredited labs', text: 'NABL, ISO 15189 and ICMR approved — no outsourcing, ever.' },
-    { icon: 'users', title: 'One visit, whole family', text: 'Assign different tests to each member in a single booking.' },
-    { icon: 'tag', title: 'Transparent pricing', text: 'Up to 75% below MRP and no hidden charges at checkout.' },
-    { icon: 'doctor', title: 'Free doctor consult', text: 'Talk to a physician about abnormal values at no extra cost.' },
+    { icon: 'syringe', title: 'One painless prick', text: 'eMedics train for 100+ hours before their first visit.' },
+    { icon: 'users', title: 'The whole family, one visit', text: 'Assign different tests to each person in a single booking.' },
+    { icon: 'tag', title: 'The price you see', text: 'Up to 75% below MRP, with no fees added at checkout.' },
+    { icon: 'doctor', title: 'A doctor to talk it through', text: 'Free physician consult when something is out of range.' },
+  ];
+
+  protected readonly reportPreview = [
+    { name: 'Haemoglobin', pos: 58, flag: 'normal', value: '14.6 g/dL' },
+    { name: 'Vitamin D', pos: 16, flag: 'low', value: '17 ng/mL' },
+    { name: 'HbA1c', pos: 52, flag: 'normal', value: '5.4 %' },
+    { name: 'LDL cholesterol', pos: 84, flag: 'high', value: '134 mg/dL' },
   ];
 
   protected search(q: string): void {

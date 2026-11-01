@@ -30,7 +30,7 @@ import { Icon } from '../shared/components/icon';
     a.on { color: var(--ink); }
     a.on app-icon { color: var(--coral); }
     .ic { position: relative; }
-    i { position: absolute; top: -5px; right: -9px; min-width: 17px; height: 17px; border-radius: 99px; background: var(--coral); color: var(--white); font-size: 10px; font-style: normal; display: grid; place-items: center; padding: 0 4px; }
+    i { position: absolute; top: -5px; right: -9px; min-width: 17px; height: 17px; border-radius: 99px; background: var(--coral); color: var(--on-accent); font-size: 10px; font-style: normal; display: grid; place-items: center; padding: 0 4px; }
     @media (min-width: 960px) { nav { display: none; } }
   `,
 })

@@ -59,7 +59,7 @@ h1 { font-size: var(--fs-2xl); margin-top: 16px; max-width: 22ch; }
 .mbar {
   position: fixed; z-index: 55; left: 0; right: 0; bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom));
   display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px var(--gutter);
-  background: var(--white); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -20px rgb(11 47 53 / 0.4);
+  background: var(--white); border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -20px rgb(var(--shadow-rgb) / 0.4);
 }
 .mbar strong { font-size: 1.3rem; }
 .mbar s { color: var(--faint); font-size: var(--fs-sm); margin-left: 6px; }

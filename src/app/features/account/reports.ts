@@ -59,7 +59,7 @@ import { Icon } from '../../shared/components/icon';
     h2 { font-size: var(--fs-xl); margin-bottom: 16px; }
     .tabs { display: flex; gap: 8px; margin-bottom: 20px; overflow-x: auto; }
     .pending { display: grid; gap: 10px; margin-bottom: 20px; }
-    .pend { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--r-md); background: var(--gold-100); color: #6d5322; }
+    .pend { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--r-md); background: var(--gold-100); color: var(--highlight-ink); }
     .pend div { flex: 1; display: flex; flex-direction: column; }
     .pend small { font-size: var(--fs-xs); }
     .spinner { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--white); color: var(--gold); }

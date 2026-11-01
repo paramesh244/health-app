@@ -22,7 +22,7 @@
 .tl p { font-size: var(--fs-xs); color: var(--text-2); margin-top: 2px; }
 .live { display: flex; align-items: center; gap: 8px; color: var(--coral-600) !important; font-weight: 600; }
 .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: ping 1.4s infinite; }
-@keyframes ping { 0% { box-shadow: 0 0 0 0 rgb(228 112 79 / 0.6); } 100% { box-shadow: 0 0 0 10px rgb(228 112 79 / 0); } }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgb(var(--accent-rgb) / 0.6); } 100% { box-shadow: 0 0 0 10px rgb(var(--accent-rgb) / 0); } }
 
 .emedic { display: flex; align-items: center; gap: 14px; background: linear-gradient(120deg, var(--teal-50), var(--white)); }
 .e-av { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--teal-600); color: var(--white); font-family: var(--font-display); font-size: 1.4rem; flex: none; }

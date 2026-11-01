@@ -84,7 +84,7 @@ const PERIODS: { key: Slot['period']; icon: string; hint: string }[] = [
   `,
   styles: `
     :host { display: flex; flex-direction: column; gap: 20px; }
-    .fast { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: var(--r-md); background: var(--gold-100); color: #6d5322; font-size: var(--fs-sm); }
+    .fast { display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: var(--r-md); background: var(--gold-100); color: var(--highlight-ink); font-size: var(--fs-sm); }
     .days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(68px, 1fr); gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
     .days::-webkit-scrollbar { display: none; }
     .day {
@@ -106,7 +106,7 @@ const PERIODS: { key: Slot['period']; icon: string; hint: string }[] = [
     .express.is-selected { border-style: solid; box-shadow: 0 0 0 1px var(--coral); }
     .express.is-selected .radio-dot { border-color: var(--coral); }
     .express.is-selected .radio-dot::after { background: var(--coral); }
-    .bolt { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--coral); color: var(--white); flex: none; }
+    .bolt { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--coral); color: var(--on-accent); flex: none; }
     .ex-text { flex: 1; display: flex; flex-direction: column; }
     .ex-text small { color: var(--muted); }
     .period h4 { font-family: var(--font-sans); font-size: var(--fs-sm); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 10px; color: var(--text-2); }

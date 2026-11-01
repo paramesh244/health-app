@@ -91,7 +91,7 @@ import { Rating } from '../../shared/components/rating';
     @media (min-width: 1024px) { .map { display: block; position: sticky; top: calc(var(--header-h) + 20px); } }
     .map-in {
       position: relative; height: 560px; border-radius: var(--r-xl); overflow: hidden;
-      background: radial-gradient(60% 50% at 30% 30%, rgb(27 107 111 / 0.18), transparent), linear-gradient(160deg, var(--teal-50), var(--sand));
+      background: radial-gradient(60% 50% at 30% 30%, rgb(var(--brand-rgb) / 0.18), transparent), linear-gradient(160deg, var(--teal-50), var(--sand));
     }
     .map-in::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 48px 48px; opacity: 0.6; }
     .city { position: absolute; left: 24px; bottom: 20px; font-family: var(--font-display); font-size: 2.4rem; color: var(--teal-700); opacity: 0.35; }

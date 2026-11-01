@@ -103,7 +103,7 @@ const POPULAR = ['Full body checkup', 'Thyroid', 'Vitamin D', 'HbA1c', 'CBC', 'L
       max-height: 76vh; overflow: hidden;
     }
     .pal[open] { display: flex; flex-direction: column; animation: in 220ms var(--ease); }
-    .pal::backdrop { background: rgb(11 47 53 / 0.5); backdrop-filter: blur(6px); }
+    .pal::backdrop { background: rgb(var(--shadow-rgb) / 0.5); backdrop-filter: blur(6px); }
     @keyframes in { from { opacity: 0; transform: translateY(-12px) scale(0.98); } }
     .field { display: flex; align-items: center; gap: 12px; padding: 18px 20px; border-bottom: 1px solid var(--line); background: var(--white); }
     .field app-icon { color: var(--teal-600); }

@@ -30,7 +30,7 @@ import { InrPipe } from '../shared/pipes/format.pipes';
     }
     .n { width: 34px; height: 34px; border-radius: 10px; background: var(--coral); display: grid; place-items: center; font-weight: 700; }
     .t { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
-    .t small { color: #7fd8b5; font-size: 11px; font-weight: 600; }
+    .t small { color: var(--success-glow); font-size: 11px; font-weight: 600; }
     .go { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: 99px; background: var(--ivory); color: var(--ink); font-weight: 700; font-size: var(--fs-sm); }
     @keyframes up { from { transform: translateY(120%); } }
     @media (min-width: 960px) { .bar { display: none; } }

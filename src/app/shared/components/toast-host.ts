@@ -36,7 +36,7 @@ import { Icon } from './icon';
       box-shadow: var(--sh-3); font-size: var(--fs-sm); font-weight: 500;
       animation: up 320ms var(--ease-spring);
     }
-    .toast.success app-icon { color: #7fd8b5; }
+    .toast.success app-icon { color: var(--success-glow); }
     .toast.info app-icon { color: var(--gold); }
     .toast.error { background: var(--danger); }
     .msg { flex: 1; }

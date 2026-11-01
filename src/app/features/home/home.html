@@ -1,16 +1,12 @@
-<!-- HERO -->
+<!-- HERO: the doorway -->
 <section class="hero">
   <div class="container hero-grid">
-    <div class="hero-copy rise">
-      <p class="eyebrow">Diagnostics, delivered · {{ location.city().name }}</p>
-      <h1>
-        Lab-grade health checks,
-        <em>at your doorstep</em>
-        in 60 minutes.
-      </h1>
+    <div class="hero-copy">
+      <p class="live"><span class="live-dot" aria-hidden="true"></span> Collecting in {{ location.city().name }} today</p>
+      <h1>Health checks that come to your door.</h1>
       <p class="lede">
-        Book full body checkups and 300+ lab tests with free home sample collection or a quick lab visit.
-        Doctor-verified reports in as little as 6 hours.
+        Book a full body checkup or any of 300+ lab tests. A trained eMedic collects your sample at home, and
+        doctor-verified reports reach you in as little as 6 hours.
       </p>
 
       <div class="mode" role="radiogroup" aria-label="Collection type">
@@ -18,99 +14,89 @@
           <app-icon name="home" [size]="18" /> Home collection
         </button>
         <button type="button" role="radio" [attr.aria-checked]="mode() === 'lab'" (click)="mode.set('lab')">
-          <app-icon name="building" [size]="18" /> Visit a lab
+          <app-icon name="building" [size]="18" /> Visit a centre
         </button>
         <span class="thumb" [class.right]="mode() === 'lab'" aria-hidden="true"></span>
       </div>
 
       <form class="search" (submit)="$event.preventDefault(); search(q.value)">
         <app-icon name="search" [size]="22" />
-        <input #q type="search" placeholder="Search for tests, checkups or symptoms" aria-label="Search tests" />
+        <input #q type="search" placeholder="Search a test, checkup or symptom" aria-label="Search tests" />
         <button class="btn btn--coral" type="submit">Search</button>
       </form>
-      <div class="quick">
-        <span>Popular:</span>
-        @for (s of quick; track s) {
-          <button type="button" (click)="search(s)">{{ s }}</button>
-        }
-      </div>
+
       @if (mode() === 'lab') {
-        <p class="lab-hint rise">
+        <p class="lab-hint">
           <app-icon name="pin" [size]="16" />
-          {{ location.centres().length }} centres in {{ location.city().name }} ·
-          <a routerLink="/centres" class="link">Find the nearest one <app-icon name="arrow-right" [size]="14" /></a>
+          {{ location.centres().length }} centres in {{ location.city().name }}.
+          <a routerLink="/centres">Find the nearest one</a>
         </p>
+      } @else {
+        <div class="quick">
+          <span>Popular:</span>
+          @for (s of quick; track s) {
+            <button type="button" (click)="search(s)">{{ s }}</button>
+          }
+        </div>
       }
 
       <div class="proof">
-        <div class="avatars" aria-hidden="true"><span>A</span><span>R</span><span>M</span><span>+</span></div>
-        <div>
-          <p class="proof-top"><app-rating [value]="4.8" /> <b>4.8</b> from 82,000+ reviews</p>
-          <p class="proof-sub">Trusted by 1M+ families and 1,000+ doctors</p>
+        <div class="faces" aria-hidden="true">
+          @for (p of media.people.slice(0, 4); track p.id) {
+            <app-photo class="face" [photo]="p" [ratio]="1" [widths]="[80, 120]" sizes="40px" />
+          }
         </div>
+        <p>
+          <span class="proof-top"><app-rating [value]="4.8" /> <b>4.8</b></span>
+          <span class="proof-sub">from 82,000+ families</span>
+        </p>
       </div>
     </div>
 
-    <div class="hero-art" aria-hidden="true">
-      <div class="orb"></div>
-      <div class="art-card track">
-        <div class="track-top">
-          <span class="pulse"></span>
-          <div>
-            <small>eMedic arriving</small>
-            <b>Priya · in 12 mins</b>
-          </div>
-          <span class="badge badge--success">On the way</span>
+    <figure class="door">
+      <span class="door-frame" aria-hidden="true"></span>
+      <app-photo class="door-photo" [photo]="media.hero" [ratio]="1.25" [widths]="[480, 720, 960]" sizes="(min-width: 1024px) 480px, 90vw" [eager]="true" />
+
+      <div class="eta" aria-hidden="true">
+        <span class="eta-dot"></span>
+        <div class="eta-text">
+          <b>Rahul is on the way</b>
+          <small>Arriving in 12 minutes</small>
         </div>
-        <div class="route">
-          <span class="dot a"></span><span class="line"><i></i></span><span class="dot b"><app-icon name="home" [size]="14" /></span>
-        </div>
-        <div class="track-meta">
-          <span><app-icon name="shield-check" [size]="14" /> Sealed kit</span>
-          <span><app-icon name="syringe" [size]="14" /> Single prick</span>
-        </div>
+        <span class="eta-route"><i></i></span>
       </div>
 
-      <div class="art-card report">
-        <div class="report-head">
-          <div><small>Report ready</small><b>Full Body — Essential</b></div>
-          <span class="tick"><app-icon name="check" [size]="16" [stroke]="2.6" /></span>
-        </div>
-        @for (r of [{ n: 'Haemoglobin', v: 62, f: 'normal', t: '14.6 g/dL' }, { n: 'Vitamin D', v: 18, f: 'low', t: '17 ng/mL' }, { n: 'HbA1c', v: 54, f: 'normal', t: '5.4 %' }, { n: 'LDL', v: 84, f: 'high', t: '134 mg/dL' }]; track r.n) {
-          <div class="param">
-            <span class="pn">{{ r.n }}</span>
-            <span class="bar"><i [style.left.%]="r.v" [class]="r.f"></i></span>
-            <span class="pv" [class]="'pv ' + r.f">{{ r.t }}</span>
-          </div>
-        }
+      <div class="tat" aria-hidden="true">
+        <app-icon name="clock" [size]="16" />
+        <span>Reports in <b>6 hours</b></span>
       </div>
-
-      <div class="chip-float tat"><app-icon name="clock" [size]="16" /> Reports in <b>6 hrs</b></div>
-      <div class="chip-float nabl"><app-icon name="award" [size]="16" /> NABL accredited</div>
-    </div>
+      <figcaption class="visually-hidden">An eMedic ready for a home sample collection</figcaption>
+    </figure>
   </div>
+</section>
 
-  <div class="container">
-    <ul class="trust">
-      <li><span class="ti"><app-icon name="award" [size]="22" /></span><div><b>Own labs</b><small>NABL & EQAS accredited</small></div></li>
-      <li><span class="ti"><app-icon name="users" [size]="22" /></span><div><b>1M+ customers</b><small>Loved across 6 cities</small></div></li>
-      <li><span class="ti"><app-icon name="bolt" [size]="22" /></span><div><b>60-min collection</b><small>Express slots, 7 days</small></div></li>
-      <li><span class="ti"><app-icon name="report" [size]="22" /></span><div><b>6-hour reports</b><small>Doctor verified</small></div></li>
-    </ul>
-  </div>
+<!-- TRUST BAND -->
+<section class="trust" aria-label="Why people trust us">
+  <ul class="container trust-list">
+    @for (t of trust; track t.title) {
+      <li>
+        <app-icon [name]="t.icon" [size]="22" />
+        <span><b>{{ t.title }}</b><small>{{ t.text }}</small></span>
+      </li>
+    }
+  </ul>
 </section>
 
 <!-- FULL BODY CHECKUPS -->
 <section class="section">
   <div class="container">
-    <div class="section-head">
+    <header class="head">
       <div>
-        <p class="eyebrow">Full body checkups</p>
-        <h2>Complete clarity, <span class="serif-italic">one visit.</span></h2>
-        <p>Comprehensive, doctor-curated panels at up to 75% below MRP.</p>
+        <h2>Full body checkups</h2>
+        <p>Doctor-curated panels at up to 75% below MRP. One visit, one prick.</p>
       </div>
-      <a routerLink="/packages" class="link">All checkups <app-icon name="arrow-right" [size]="16" /></a>
-    </div>
+      <a routerLink="/packages" class="more">See all checkups</a>
+    </header>
     <div class="rail">
       @if (featured(); as items) {
         @for (p of items; track p.id) {
@@ -124,21 +110,23 @@
 </section>
 
 <!-- AUDIENCES -->
-<section class="section section--tight">
+<section class="section section--flush-top">
   <div class="container">
-    <div class="section-head">
+    <header class="head">
       <div>
-        <p class="eyebrow">Checkup categories</p>
-        <h2>Made for every body.</h2>
+        <h2>Checkups for every stage of life</h2>
+        <p>Panels tuned to the markers that matter most at each age.</p>
       </div>
-    </div>
+    </header>
     <div class="aud">
-      @for (a of catalog.audiences; track a.slug; let i = $index) {
-        <a class="aud-tile" [class]="'aud-tile t' + i" routerLink="/packages" [queryParams]="{ for: a.slug }">
-          <span class="aud-icon"><app-icon [name]="a.icon" [size]="26" /></span>
-          <h3>{{ a.name }}</h3>
-          <p>{{ a.blurb }}</p>
-          <span class="aud-foot">From <b>{{ a.startingAt | inr }}</b> <app-icon name="arrow-up-right" [size]="18" /></span>
+      @for (a of audiences; track a.slug) {
+        <a class="aud-tile" routerLink="/packages" [queryParams]="{ for: a.slug }">
+          <app-photo class="aud-photo" [photo]="a.photo" [ratio]="1.2" [widths]="[360, 540, 720]" sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 90vw" />
+          <span class="aud-body">
+            <span class="aud-name">{{ a.name }}</span>
+            <span class="aud-blurb">{{ a.blurb }}</span>
+            <span class="aud-price">From <b>{{ a.startingAt | inr }}</b></span>
+          </span>
         </a>
       }
     </div>
@@ -146,37 +134,37 @@
 </section>
 
 <!-- CONDITIONS -->
-<section class="section section--sand">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">For your health concerns</p>
-        <h2>Start with what you're <span class="serif-italic">feeling.</span></h2>
-        <p>Curated test bundles for common conditions — recommended by our pathologists.</p>
-      </div>
-    </div>
-    <div class="cond">
+<section class="section conditions">
+  <div class="container cond-grid">
+    <header class="cond-head">
+      <h2>Start with what you're feeling</h2>
+      <p>Pick a concern and we'll show the tests our pathologists recommend for it.</p>
+      <a routerLink="/tests" class="more">Browse all tests</a>
+    </header>
+    <ul class="cond-list">
       @for (c of catalog.conditions; track c.slug) {
-        <a class="cond-tile" [class]="'cond-tile ' + c.tone" routerLink="/tests" [queryParams]="{ condition: c.slug }">
-          <span class="cond-icon"><app-icon [name]="c.icon" [size]="22" /></span>
-          <span class="cond-text"><b>{{ c.name }}</b><small>{{ c.blurb }}</small></span>
-          <app-icon name="chevron-right" [size]="18" class="cond-chev" />
-        </a>
+        <li>
+          <a [class]="'cond ' + c.tone" routerLink="/tests" [queryParams]="{ condition: c.slug }">
+            <span class="cond-icon"><app-icon [name]="c.icon" [size]="20" /></span>
+            <span class="cond-text"><b>{{ c.name }}</b><small>{{ c.blurb }}</small></span>
+            <app-icon name="chevron-right" [size]="18" class="cond-chev" />
+          </a>
+        </li>
       }
-    </div>
+    </ul>
   </div>
 </section>
 
 <!-- MOST BOOKED -->
 <section class="section">
   <div class="container">
-    <div class="section-head">
+    <header class="head">
       <div>
-        <p class="eyebrow">Most booked tests</p>
-        <h2>The essentials, priced right.</h2>
+        <h2>Most booked tests</h2>
+        <p>The essentials, with reports in as little as four hours.</p>
       </div>
-      <a routerLink="/tests" [queryParams]="{ sort: 'popular' }" class="link">View all tests <app-icon name="arrow-right" [size]="16" /></a>
-    </div>
+      <a routerLink="/tests" [queryParams]="{ sort: 'popular' }" class="more">See all tests</a>
+    </header>
     <div class="rail">
       @if (popular(); as items) {
         @for (t of items; track t.id) {
@@ -190,18 +178,17 @@
 </section>
 
 <!-- BODY SYSTEMS -->
-<section class="section section--tight">
+<section class="section section--flush-top">
   <div class="container">
-    <div class="section-head">
+    <header class="head">
       <div>
-        <p class="eyebrow">Vital body systems</p>
-        <h2>Explore by organ.</h2>
+        <h2>Browse by body system</h2>
       </div>
-    </div>
+    </header>
     <div class="systems">
       @for (s of catalog.systems; track s.slug) {
         <a class="sys" routerLink="/tests" [queryParams]="{ system: s.slug }">
-          <span class="sys-ring"><app-icon [name]="s.icon" [size]="28" [stroke]="1.5" /></span>
+          <span class="sys-orb"><app-icon [name]="s.icon" [size]="26" [stroke]="1.5" /></span>
           <b>{{ s.name }}</b>
           <small>{{ s.blurb }}</small>
         </a>
@@ -211,16 +198,15 @@
 </section>
 
 <!-- SEASONAL -->
-<section class="section section--ink seasonal">
+<section class="section seasonal">
   <div class="container">
-    <div class="section-head">
+    <header class="head">
       <div>
-        <p class="eyebrow light">Stay ahead of</p>
-        <h2>Fever season. <span class="serif-italic">Get answers by tonight.</span></h2>
-        <p class="light-p">Dengue, malaria and typhoid panels with express collection — even late evening.</p>
+        <h2>Fever season tests</h2>
+        <p>Dengue, malaria and typhoid panels with collection until 9 PM. Results by morning.</p>
       </div>
-      <a routerLink="/tests" [queryParams]="{ condition: 'fever' }" class="link light-link">All fever tests <app-icon name="arrow-right" [size]="16" /></a>
-    </div>
+      <a routerLink="/tests" [queryParams]="{ condition: 'fever' }" class="more">All fever tests</a>
+    </header>
     <div class="rail">
       @if (seasonal(); as items) {
         @for (t of items; track t.id) {
@@ -233,49 +219,76 @@
   </div>
 </section>
 
-<!-- HOW IT WORKS -->
+<!-- HOW IT WORKS (a real sequence, so it's numbered) -->
 <section class="section" id="how-it-works">
-  <div class="container">
-    <div class="section-head center">
-      <div>
-        <p class="eyebrow">How it works</p>
-        <h2>From booking to report, <span class="serif-italic">beautifully simple.</span></h2>
-      </div>
+  <div class="container how">
+    <app-photo class="how-photo" [photo]="media.sample" [ratio]="1.15" [widths]="[480, 720, 960]" sizes="(min-width: 1024px) 520px, 92vw" />
+    <div class="how-copy">
+      <h2>How home collection works</h2>
+      <ol class="steps">
+        @for (s of steps; track s.title; let i = $index) {
+          <li>
+            <span class="step-n" aria-hidden="true">{{ i + 1 }}</span>
+            <div>
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.text }}</p>
+            </div>
+          </li>
+        }
+      </ol>
     </div>
-    <ol class="how">
-      @for (s of steps; track s.title; let i = $index) {
-        <li>
-          <span class="how-num">0{{ i + 1 }}</span>
-          <span class="how-icon"><app-icon [name]="s.icon" [size]="26" /></span>
-          <h3>{{ s.title }}</h3>
-          <p>{{ s.text }}</p>
-        </li>
-      }
-    </ol>
   </div>
 </section>
 
-<!-- WHY US -->
-<section class="section section--sand">
-  <div class="container why">
-    <div class="why-copy">
-      <p class="eyebrow">Why {{ brand.name }}</p>
-      <h2>Precision you can feel. <span class="serif-italic">Care you can see.</span></h2>
-      <p>We own every step — from the eMedic at your door to the analyser in our lab — so we can promise speed without compromising accuracy.</p>
-      <div class="big-stats">
-        <div><b>4.8<small>★</small></b><span>Average rating</span></div>
-        <div><b>1M<small>+</small></b><span>Tests completed</span></div>
-        <div><b>99.4<small>%</small></b><span>On-time collections</span></div>
+<!-- WHY US: bento -->
+<section class="section why">
+  <div class="container">
+    <header class="head">
+      <div>
+        <h2>Why families choose {{ brand.name }}</h2>
       </div>
-    </div>
-    <div class="why-grid">
-      @for (r of reasons; track r.title) {
-        <div class="why-card">
-          <app-icon [name]="r.icon" [size]="22" />
-          <h3>{{ r.title }}</h3>
-          <p>{{ r.text }}</p>
+    </header>
+    <div class="bento">
+      <figure class="b-lab">
+        <app-photo [photo]="media.lab" [ratio]="1" [widths]="[480, 720, 1000]" sizes="(min-width: 1024px) 560px, 92vw" />
+        <figcaption>
+          <b>Our own accredited labs</b>
+          <span>Every sample is processed in-house under NABL and ISO 15189 standards. Nothing is outsourced.</span>
+        </figcaption>
+      </figure>
+
+      <div class="b-report">
+        <h3>Reports that explain themselves</h3>
+        <p>Anything out of range is flagged, so you know exactly what to ask your doctor.</p>
+        <div class="report" aria-hidden="true">
+          <div class="report-head">
+            <span><small>Full Body Checkup, Essential</small><b>Aarav M., 32</b></span>
+            <span class="report-ok"><app-icon name="check" [size]="14" [stroke]="2.6" /></span>
+          </div>
+          @for (r of reportPreview; track r.name) {
+            <div class="param">
+              <span class="pn">{{ r.name }}</span>
+              <span class="bar"><i [class]="r.flag" [style.left.%]="r.pos"></i></span>
+              <span [class]="'pv ' + r.flag">{{ r.value }}</span>
+            </div>
+          }
         </div>
-      }
+      </div>
+
+      <div class="b-stats">
+        <div><b>4.8</b><span>average rating from 82,000+ reviews</span></div>
+        <div><b>1M+</b><span>tests completed</span></div>
+        <div><b>99.4%</b><span>collections on time</span></div>
+      </div>
+
+      <ul class="b-reasons">
+        @for (r of reasons; track r.title) {
+          <li>
+            <span class="r-icon"><app-icon [name]="r.icon" [size]="20" /></span>
+            <span><b>{{ r.title }}</b><small>{{ r.text }}</small></span>
+          </li>
+        }
+      </ul>
     </div>
   </div>
 </section>
@@ -283,23 +296,19 @@
 <!-- TESTIMONIALS -->
 <section class="section">
   <div class="container">
-    <div class="section-head">
+    <header class="head">
       <div>
-        <p class="eyebrow">Stories</p>
-        <h2>Loved by families <span class="serif-italic">across India.</span></h2>
+        <h2>What families tell us</h2>
       </div>
-    </div>
-    <div class="rail">
+    </header>
+    <div class="rail quotes">
       @for (t of testimonials; track t.name) {
         <figure class="quote">
-          <div class="q-top">
-            <app-icon name="quote" [size]="28" class="q-mark" />
-            <app-rating [value]="t.rating" />
-          </div>
-          <blockquote>{{ t.text }}</blockquote>
+          <app-rating [value]="t.rating" />
+          <blockquote>“{{ t.text }}”</blockquote>
           <figcaption>
-            <span class="q-av">{{ t.name.charAt(0) }}</span>
-            <span><b>{{ t.name }}</b><small>{{ t.city }} · {{ t.tag }}</small></span>
+            <app-photo class="q-face" [photo]="t.photo" [ratio]="1" [widths]="[96, 160]" sizes="48px" />
+            <span><b>{{ t.name }}</b><small>{{ t.city }}, booked {{ t.tag }}</small></span>
           </figcaption>
         </figure>
       }
@@ -308,39 +317,33 @@
 </section>
 
 <!-- CENTRES -->
-<section class="section section--tight">
+<section class="section section--flush-top">
   <div class="container">
     <div class="centres">
+      <app-photo class="centres-photo" [photo]="media.centre" [widths]="[800, 1200, 1600]" sizes="(min-width: 1280px) 1240px, 100vw" />
       <div class="centres-copy">
-        <p class="eyebrow light">Prefer a lab visit?</p>
-        <h2>Walk into any of our {{ centreCount }} centres.</h2>
-        <p>Calm, clinic-grade spaces with minimal waiting. Open early for fasting tests.</p>
-        <div class="city-chips">
+        <h2>Prefer to visit? Walk into any of our {{ centreCount }} centres.</h2>
+        <p>Calm, clinic-grade spaces with almost no waiting. Open from 6:30 AM for fasting tests.</p>
+        <div class="city-links">
           @for (c of location.cities; track c.slug) {
             <a routerLink="/centres" [queryParams]="{ city: c.slug }">{{ c.name }}</a>
           }
         </div>
-        <a routerLink="/centres" class="btn btn--light">Find the nearest centre <app-icon name="arrow-right" [size]="16" /></a>
-      </div>
-      <div class="map" aria-hidden="true">
-        @for (p of [[22, 30], [48, 22], [70, 40], [36, 62], [62, 70], [80, 18]]; track $index) {
-          <span class="mpin" [style.left.%]="p[0]" [style.top.%]="p[1]" [style.animation-delay.ms]="$index * 280"><app-icon name="pin" [size]="18" /></span>
-        }
+        <a routerLink="/centres" class="btn btn--light">Find a centre near you</a>
       </div>
     </div>
   </div>
 </section>
 
 <!-- FAQ -->
-<section class="section">
+<section class="section section--flush-top">
   <div class="container faq">
-    <div>
-      <p class="eyebrow">Got questions?</p>
-      <h2>Frequently asked.</h2>
-      <p class="muted faq-sub">Can't find what you need? Our care team is on WhatsApp 6 AM – 10 PM.</p>
+    <div class="faq-side">
+      <h2>Questions, answered</h2>
+      <p>Can't find what you need? Our care team is on WhatsApp from 6 AM to 10 PM.</p>
       <div class="faq-ctas">
-        <a routerLink="/faqs" class="btn btn--ghost">All FAQs</a>
         <a [href]="brand.whatsappUrl('Hi! I have a question.')" target="_blank" rel="noopener" class="btn btn--soft"><app-icon name="whatsapp" [size]="18" /> Chat with us</a>
+        <a routerLink="/faqs" class="btn btn--ghost">All FAQs</a>
       </div>
     </div>
     <div>

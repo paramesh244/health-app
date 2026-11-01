@@ -4,8 +4,7 @@
   "scripts": {
     "ng": "ng",
     "env": "node scripts/set-env.mjs",
-    "prestart": "node scripts/set-env.mjs",
-    "start": "ng serve",
+    "start": "node scripts/set-env.mjs --serve",
     "prebuild": "node scripts/set-env.mjs",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",

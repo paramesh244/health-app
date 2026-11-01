@@ -1,41 +1,74 @@
 :root {
-  /* Palette */
-  --ink: #0b2f35;
-  --teal-900: #0a262b;
-  --teal-800: #0f4048;
-  --teal-700: #155660;
-  --teal-600: #1b6b6f;
-  --teal-400: #4f9a96;
-  --teal-200: #b9d8d3;
-  --teal-100: #dcebe8;
-  --teal-50: #edf5f3;
-  --ivory: #faf6ef;
-  --ivory-2: #f6f0e5;
-  --sand: #f1e9dc;
-  --sand-2: #e7dccb;
-  --white: #ffffff;
-  --coral: #e4704f;
-  --coral-600: #cf5a3a;
-  --coral-100: #fbe4dc;
-  --gold: #c6a15b;
-  --gold-100: #f4ead6;
+  /* Palette — "Aubergine Bloom" */
+  --ink: #2b1740;
+  --brand-900: #1e0f2e;
+  --brand-800: #2b1740;
+  --brand-700: #45266a;
+  --brand-600: #6b3fa0;
+  --brand-500: #8457c2;
+  --brand-400: #a585d6;
+  --brand-200: #d9c9ef;
+  --brand-100: #ece3f8;
+  --brand-50: #f6f1fc;
+  --accent: #ff8a65;
+  --accent-600: #f57550;
+  --accent-ink: #a8401f;
+  --accent-100: #ffe6dc;
+  --on-accent: #2b1740;
+  --highlight: #e7b8a0;
+  --highlight-100: #fbeee6;
+  --highlight-ink: #8a4f33;
+  --canvas: #fff8f4;
+  --canvas-2: #fdf0e9;
+  --tint: #f1e9f7;
+  --tint-2: #e4d6ef;
+  --surface: #ffffff;
 
-  --text: #17262a;
-  --text-2: #3b4b4e;
-  --muted: #5e6e70;
-  --faint: #8a9799;
-  --line: #e6dfd2;
-  --line-2: #d9d0c0;
+  /* RGB channels for alpha mixes */
+  --shadow-rgb: 43 23 64;
+  --brand-rgb: 107 63 160;
+  --accent-rgb: 255 138 101;
+  --canvas-rgb: 255 248 244;
+  --on-ink-rgb: 246 241 252;
 
-  --success: #2e8b66;
-  --success-100: #ddf0e7;
-  --warn: #c98a1b;
-  --warn-100: #f9ecd2;
-  --danger: #bf4a3b;
-  --danger-100: #f7e0dc;
+  --text: #241532;
+  --text-2: #4a3d57;
+  --muted: #6f6380;
+  --faint: #a397b0;
+  --line: #eee4ee;
+  --line-2: #dfd2e3;
+
+  --success: #2f9e6e;
+  --success-100: #def3e9;
+  --success-glow: #9be3c2;
+  --warn: #c47f12;
+  --warn-ink: #7a4f0a;
+  --warn-100: #fbefd8;
+  --danger: #d9475a;
+  --danger-100: #fbe3e6;
+
+  /* Legacy aliases (pre-theme names still used by inner pages) */
+  --teal-900: var(--brand-900);
+  --teal-800: var(--brand-800);
+  --teal-700: var(--brand-700);
+  --teal-600: var(--brand-600);
+  --teal-400: var(--brand-400);
+  --teal-200: var(--brand-200);
+  --teal-100: var(--brand-100);
+  --teal-50: var(--brand-50);
+  --coral: var(--accent);
+  --coral-600: var(--accent-ink);
+  --coral-100: var(--accent-100);
+  --gold: var(--highlight);
+  --gold-100: var(--highlight-100);
+  --ivory: var(--canvas);
+  --ivory-2: var(--canvas-2);
+  --sand: var(--tint);
+  --sand-2: var(--tint-2);
+  --white: var(--surface);
 
   /* Type */
-  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --font-display: 'Gloock', 'Iowan Old Style', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --fs-xs: 0.75rem;
   --fs-sm: 0.8125rem;
@@ -69,11 +102,11 @@
   --r-xl: 32px;
   --r-pill: 999px;
 
-  /* Elevation (teal-tinted) */
-  --sh-1: 0 1px 2px rgb(11 47 53 / 0.05), 0 1px 1px rgb(11 47 53 / 0.03);
-  --sh-2: 0 2px 4px rgb(11 47 53 / 0.04), 0 8px 24px -6px rgb(11 47 53 / 0.1);
-  --sh-3: 0 4px 10px rgb(11 47 53 / 0.05), 0 24px 48px -12px rgb(11 47 53 / 0.18);
-  --sh-ring: 0 0 0 4px rgb(27 107 111 / 0.18);
+  /* Elevation (plum-tinted) */
+  --sh-1: 0 1px 2px rgb(var(--shadow-rgb) / 0.05), 0 1px 1px rgb(var(--shadow-rgb) / 0.03);
+  --sh-2: 0 2px 4px rgb(var(--shadow-rgb) / 0.04), 0 8px 24px -6px rgb(var(--shadow-rgb) / 0.1);
+  --sh-3: 0 4px 10px rgb(var(--shadow-rgb) / 0.05), 0 24px 48px -12px rgb(var(--shadow-rgb) / 0.18);
+  --sh-ring: 0 0 0 4px rgb(var(--brand-rgb) / 0.18);
 
   /* Motion */
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);

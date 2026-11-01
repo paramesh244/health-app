@@ -85,10 +85,10 @@ import { Logo } from '../shared/components/logo';
     .strip app-icon { color: var(--gold); }
     .bar {
       position: sticky; top: 0; z-index: 50;
-      background: rgb(250 246 239 / 0.86); backdrop-filter: saturate(1.4) blur(14px);
+      background: rgb(var(--canvas-rgb) / 0.86); backdrop-filter: saturate(1.4) blur(14px);
       border-bottom: 1px solid transparent; transition: border-color var(--t), box-shadow var(--t);
     }
-    .bar.scrolled { border-color: var(--line); box-shadow: 0 6px 24px -18px rgb(11 47 53 / 0.4); }
+    .bar.scrolled { border-color: var(--line); box-shadow: 0 6px 24px -18px rgb(var(--shadow-rgb) / 0.4); }
     .inner { display: flex; align-items: center; gap: 16px; height: var(--header-h); }
     .loc {
       display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: var(--r-md);
@@ -120,7 +120,7 @@ import { Logo } from '../shared/components/logo';
     .icon-btn:hover { border-color: var(--ink); }
     .count {
       position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px;
-      border-radius: 99px; background: var(--coral); color: var(--white); font-size: 11px; font-weight: 700;
+      border-radius: 99px; background: var(--coral); color: var(--on-accent); font-size: 11px; font-weight: 700;
       display: grid; place-items: center; border: 2px solid var(--ivory); animation: pop 360ms var(--ease-spring);
     }
     @keyframes pop { from { transform: scale(0.4); } }

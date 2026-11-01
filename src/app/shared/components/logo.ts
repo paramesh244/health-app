@@ -19,7 +19,7 @@ import { BRAND } from '../../core/config/brand';
     .mark { width: 36px; height: 36px; flex: none; }
     .bg { fill: var(--ink); }
     .drop { fill: var(--coral); }
-    .initial { font: 600 11px var(--font-sans); fill: var(--ivory); }
+    .initial { font: 700 11px var(--font-sans); fill: var(--ink); }
     .word {
       font-family: var(--font-display);
       font-size: 1.32rem;

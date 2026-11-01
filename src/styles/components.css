@@ -153,8 +153,8 @@
   pointer-events: none;
 }
 
-.btn--coral { --btn-bg: var(--coral); --btn-fg: var(--white); }
-.btn--coral:hover { --btn-bg: var(--coral-600); }
+.btn--coral { --btn-bg: var(--accent); --btn-fg: var(--on-accent); }
+.btn--coral:hover { --btn-bg: var(--accent-600); }
 .btn--teal { --btn-bg: var(--teal-600); --btn-fg: var(--white); }
 .btn--ghost { --btn-bg: transparent; --btn-fg: var(--ink); --btn-bd: var(--line-2); }
 .btn--ghost:hover { --btn-bd: var(--ink); box-shadow: none; }
@@ -221,9 +221,9 @@
 }
 
 .badge--coral { background: var(--coral-100); color: var(--coral-600); }
-.badge--gold { background: var(--gold-100); color: #8a6a2c; }
+.badge--gold { background: var(--gold-100); color: var(--highlight-ink); }
 .badge--success { background: var(--success-100); color: var(--success); }
-.badge--warn { background: var(--warn-100); color: #8f5f0c; }
+.badge--warn { background: var(--warn-100); color: var(--warn-ink); }
 .badge--danger { background: var(--danger-100); color: var(--danger); }
 .badge--neutral { background: var(--sand); color: var(--text-2); }
 

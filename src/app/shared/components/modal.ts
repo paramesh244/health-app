@@ -39,7 +39,7 @@ import { Icon } from './icon';
     .dlg.lg { width: min(760px, calc(100vw - 32px)); }
     .dlg.sm { width: min(420px, calc(100vw - 32px)); }
     .dlg[open] { animation: in 260ms var(--ease); }
-    .dlg::backdrop { background: rgb(11 47 53 / 0.45); backdrop-filter: blur(4px); }
+    .dlg::backdrop { background: rgb(var(--shadow-rgb) / 0.45); backdrop-filter: blur(4px); }
     .inner { display: flex; flex-direction: column; max-height: inherit; }
     .head {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;

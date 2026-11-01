@@ -94,9 +94,9 @@ import { Logo } from '../shared/components/logo';
   `,
   styles: `
     footer {
-      background: var(--teal-900); color: rgb(237 245 243 / 0.72);
+      background: var(--teal-900); color: rgb(var(--on-ink-rgb) / 0.72);
       padding: 72px 0 calc(28px + var(--bottom-nav-h)); font-size: var(--fs-sm);
-      background-image: radial-gradient(60% 50% at 100% 0%, rgb(27 107 111 / 0.35), transparent 70%);
+      background-image: radial-gradient(60% 50% at 100% 0%, rgb(var(--brand-rgb) / 0.35), transparent 70%);
     }
     @media (min-width: 960px) { footer { padding-bottom: 28px; } }
     .top { display: grid; gap: 48px; grid-template-columns: 1fr; }

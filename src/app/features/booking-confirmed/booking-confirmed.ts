@@ -106,7 +106,7 @@ import { InrPipe, RelativeDayPipe, Time12Pipe } from '../../shared/pipes/format.
     .ri { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--teal-50); color: var(--teal-600); flex: none; }
     .paid { display: flex; justify-content: space-between; align-items: baseline; padding: 18px 0; font-weight: 700; }
     .paid strong { font-family: var(--font-display); font-size: 1.8rem; font-weight: 500; }
-    .prep { display: flex; gap: 14px; margin-top: 16px; padding: 16px 20px; border-radius: var(--r-md); background: var(--gold-100); color: #6d5322; font-size: var(--fs-sm); }
+    .prep { display: flex; gap: 14px; margin-top: 16px; padding: 16px 20px; border-radius: var(--r-md); background: var(--gold-100); color: var(--highlight-ink); font-size: var(--fs-sm); }
     .actions { display: grid; gap: 12px; margin-top: 28px; }
     @media (min-width: 560px) { .actions { grid-template-columns: 1fr 1fr; } }
     .help { margin-top: 20px; text-align: center; font-size: var(--fs-sm); color: var(--muted); }
