@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, afterNextRender, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { BRAND } from '../../core/config/brand';
@@ -8,6 +8,7 @@ import { UiService } from '../../core/services/ui.service';
 import { CENTRES } from '../../data/mock/cities-centres';
 import { FAQS, TESTIMONIALS } from '../../data/mock/content';
 import { MEDIA } from '../../data/mock/media';
+import { PACKAGES } from '../../data/mock/packages';
 import { AccordionItem } from '../../shared/components/accordion';
 import { Icon } from '../../shared/components/icon';
 import { ItemCard } from '../../shared/components/item-card';
@@ -36,7 +37,17 @@ export class Home {
   protected readonly popular = toSignal(this.catalog.popularTests());
   protected readonly seasonal = toSignal(this.catalog.seasonal());
 
-  protected readonly audiences = this.catalog.audiences.map((a) => ({ ...a, photo: MEDIA.audience[a.slug] }));
+  protected readonly audiences = this.catalog.audiences.map((a) => ({
+    ...a,
+    photo: MEDIA.audience[a.slug],
+    count: PACKAGES.filter((p) => p.audience.includes(a.slug)).length,
+  }));
+
+  /** What the visitor has typed; the animated hint shows only while this is empty. */
+  protected readonly query = signal('');
+  /** The animated search hint, typed and erased one character at a time. */
+  protected readonly typed = signal('');
+  private readonly hints = ['full body checkup', 'thyroid profile', 'Vitamin D', 'HbA1c for diabetes', 'dengue test', 'lipid profile'];
   protected readonly testimonials = TESTIMONIALS.map((t, i) => ({ ...t, photo: MEDIA.people[i % MEDIA.people.length] }));
   protected readonly faqs = FAQS.slice(0, 6).map((f) => ({ ...f, q: f.q.replace('{brand}', this.brand.name) }));
   protected readonly centreCount = CENTRES.length;
@@ -69,6 +80,37 @@ export class Home {
     { name: 'HbA1c', pos: 52, flag: 'normal', value: '5.4 %' },
     { name: 'LDL cholesterol', pos: 84, flag: 'high', value: '134 mg/dL' },
   ];
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this.typed.set(this.hints[0]);
+        return;
+      }
+      let timer: ReturnType<typeof setTimeout>;
+      let hint = 0;
+      let length = 0;
+      let deleting = false;
+      const tick = () => {
+        const word = this.hints[hint];
+        length += deleting ? -1 : 1;
+        this.typed.set(word.slice(0, length));
+        let delay = deleting ? 38 : 85;
+        if (!deleting && length === word.length) {
+          deleting = true;
+          delay = 1600;
+        } else if (deleting && length === 0) {
+          deleting = false;
+          hint = (hint + 1) % this.hints.length;
+          delay = 380;
+        }
+        timer = setTimeout(tick, delay);
+      };
+      timer = setTimeout(tick, 900);
+      destroyRef.onDestroy(() => clearTimeout(timer));
+    });
+  }
 
   protected search(q: string): void {
     const term = q.trim();

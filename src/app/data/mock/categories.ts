@@ -27,8 +27,8 @@ export const HEALTH_CONDITIONS: HealthCondition[] = [
 ];
 
 export const AUDIENCES: AudienceTile[] = [
-  { slug: 'women', name: 'Women', blurb: 'Hormones, iron, bone & thyroid care', startingAt: 1299, icon: 'woman' },
-  { slug: 'men', name: 'Men', blurb: 'Heart, testosterone & metabolic health', startingAt: 1199, icon: 'man' },
-  { slug: 'seniors', name: 'Seniors 60+', blurb: 'Comprehensive age-smart screening', startingAt: 1999, icon: 'senior' },
-  { slug: 'kids', name: 'Kids', blurb: 'Growth, nutrition & immunity', startingAt: 899, icon: 'child' },
+  { slug: 'women', name: 'Women', blurb: 'Hormones, iron, bone & thyroid care', startingAt: 1299, icon: 'woman', focus: ['Hormones', 'Thyroid', 'Iron', 'Bone health'] },
+  { slug: 'men', name: 'Men', blurb: 'Heart, testosterone & metabolic health', startingAt: 1199, icon: 'man', focus: ['Heart', 'Testosterone', 'Liver'] },
+  { slug: 'seniors', name: 'Seniors 60+', blurb: 'Comprehensive age-smart screening', startingAt: 1999, icon: 'senior', focus: ['Heart', 'Kidney', 'Bone'] },
+  { slug: 'kids', name: 'Kids', blurb: 'Growth, nutrition & immunity', startingAt: 899, icon: 'child', focus: ['Growth', 'Vitamins', 'Immunity'] },
 ];

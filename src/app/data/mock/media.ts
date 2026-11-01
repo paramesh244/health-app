@@ -12,10 +12,9 @@ export interface Photo {
 const p = (id: string, alt: string, focus?: string): Photo => ({ id, alt, focus });
 
 export const MEDIA = {
-  hero: p('1622253692010-333f2da6031d', 'A smiling eMedic in blue scrubs with a stethoscope', '50% 18%'),
   audience: {
     women: p('1590650153855-d9e808231d41', 'A smiling woman in a coral top', '62% 30%'),
-    men: p('1507003211169-0a1dd7228f2d', 'A smiling man in a white t-shirt', '50% 25%'),
+    men: p('1609220136736-443140cffec6', 'A smiling father outdoors with his two children', '50% 30%'),
     seniors: p('1566616213894-2d4e1baee5d8', 'A cheerful senior woman', '55% 30%'),
     kids: p('1503454537195-1dcabb73ffb9', 'A laughing young girl', '45% 30%'),
   },

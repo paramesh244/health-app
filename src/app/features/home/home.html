@@ -1,77 +1,80 @@
-<!-- HERO: the doorway -->
+<!-- HERO: centred, search-first -->
 <section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
   <div class="container hero-grid">
-    <div class="hero-copy">
-      <p class="live"><span class="live-dot" aria-hidden="true"></span> Collecting in {{ location.city().name }} today</p>
-      <h1>Health checks that come to your door.</h1>
-      <p class="lede">
-        Book a full body checkup or any of 300+ lab tests. A trained eMedic collects your sample at home, and
-        doctor-verified reports reach you in as little as 6 hours.
-      </p>
+  <div class="hero-in">
+    <p class="live"><span class="live-dot" aria-hidden="true"></span> Collecting in {{ location.city().name }} today</p>
+    <h1>Health checks that come to your door.</h1>
+    <p class="lede">
+      Book a full body checkup or any of 300+ lab tests. A trained eMedic collects your sample at home, and
+      doctor-verified reports reach you in as little as 6 hours.
+    </p>
 
-      <div class="mode" role="radiogroup" aria-label="Collection type">
-        <button type="button" role="radio" [attr.aria-checked]="mode() === 'home'" (click)="mode.set('home')">
-          <app-icon name="home" [size]="18" /> Home collection
-        </button>
-        <button type="button" role="radio" [attr.aria-checked]="mode() === 'lab'" (click)="mode.set('lab')">
-          <app-icon name="building" [size]="18" /> Visit a centre
-        </button>
-        <span class="thumb" [class.right]="mode() === 'lab'" aria-hidden="true"></span>
-      </div>
-
-      <form class="search" (submit)="$event.preventDefault(); search(q.value)">
-        <app-icon name="search" [size]="22" />
-        <input #q type="search" placeholder="Search a test, checkup or symptom" aria-label="Search tests" />
-        <button class="btn btn--coral" type="submit">Search</button>
-      </form>
-
-      @if (mode() === 'lab') {
-        <p class="lab-hint">
-          <app-icon name="pin" [size]="16" />
-          {{ location.centres().length }} centres in {{ location.city().name }}.
-          <a routerLink="/centres">Find the nearest one</a>
-        </p>
-      } @else {
-        <div class="quick">
-          <span>Popular:</span>
-          @for (s of quick; track s) {
-            <button type="button" (click)="search(s)">{{ s }}</button>
-          }
-        </div>
-      }
-
-      <div class="proof">
-        <div class="faces" aria-hidden="true">
-          @for (p of media.people.slice(0, 4); track p.id) {
-            <app-photo class="face" [photo]="p" [ratio]="1" [widths]="[80, 120]" sizes="40px" />
-          }
-        </div>
-        <p>
-          <span class="proof-top"><app-rating [value]="4.8" /> <b>4.8</b></span>
-          <span class="proof-sub">from 82,000+ families</span>
-        </p>
-      </div>
+    <div class="mode" role="radiogroup" aria-label="Collection type">
+      <button type="button" role="radio" [attr.aria-checked]="mode() === 'home'" (click)="mode.set('home')">
+        <app-icon name="home" [size]="18" /> Home collection
+      </button>
+      <button type="button" role="radio" [attr.aria-checked]="mode() === 'lab'" (click)="mode.set('lab')">
+        <app-icon name="building" [size]="18" /> Visit a centre
+      </button>
+      <span class="thumb" [class.right]="mode() === 'lab'" aria-hidden="true"></span>
     </div>
 
-    <figure class="door">
-      <span class="door-frame" aria-hidden="true"></span>
-      <app-photo class="door-photo" [photo]="media.hero" [ratio]="1.25" [widths]="[480, 720, 960]" sizes="(min-width: 1024px) 480px, 90vw" [eager]="true" />
+    <form class="search" (submit)="$event.preventDefault(); search(q.value)">
+      <app-icon name="search" [size]="22" />
+      <span class="field">
+        <input
+          #q
+          type="search"
+          aria-label="Search for a test, checkup or symptom"
+          autocomplete="off"
+          (input)="query.set(q.value)"
+        />
+        @if (!query()) {
+          <span class="typing" aria-hidden="true"><span class="pre">Search for </span><b>{{ typed() }}</b><i class="caret"></i></span>
+        }
+      </span>
+      <button class="btn btn--coral" type="submit">Search</button>
+    </form>
 
-      <div class="eta" aria-hidden="true">
-        <span class="eta-dot"></span>
-        <div class="eta-text">
-          <b>Rahul is on the way</b>
-          <small>Arriving in 12 minutes</small>
-        </div>
-        <span class="eta-route"><i></i></span>
+    @if (mode() === 'lab') {
+      <p class="lab-hint">
+        <app-icon name="pin" [size]="16" />
+        {{ location.centres().length }} centres in {{ location.city().name }}.
+        <a routerLink="/centres">Find the nearest one</a>
+      </p>
+    } @else {
+      <div class="quick">
+        <span>Popular:</span>
+        @for (s of quick; track s) {
+          <button type="button" (click)="search(s)">{{ s }}</button>
+        }
       </div>
+    }
 
-      <div class="tat" aria-hidden="true">
-        <app-icon name="clock" [size]="16" />
-        <span>Reports in <b>6 hours</b></span>
+    <div class="proof">
+      <div class="faces" aria-hidden="true">
+        @for (p of media.people.slice(0, 4); track p.id) {
+          <app-photo class="face" [photo]="p" [ratio]="1" [widths]="[80, 120]" sizes="36px" />
+        }
       </div>
-      <figcaption class="visually-hidden">An eMedic ready for a home sample collection</figcaption>
-    </figure>
+      <p><app-rating [value]="4.8" /> <b>4.8</b> from 82,000+ families</p>
+    </div>
+  </div>
+
+  <div class="scene">
+    <img
+      class="art"
+      src="microscope-1200.webp"
+      srcset="microscope-1200.webp 1200w, microscope.webp 3125w"
+      sizes="(min-width: 1024px) 760px, 130vw"
+      width="1200"
+      height="1200"
+      alt="A binocular laboratory microscope"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </div>
   </div>
 </section>
 
@@ -109,23 +112,34 @@
   </div>
 </section>
 
-<!-- AUDIENCES -->
+<!-- AUDIENCES: photo bento -->
 <section class="section section--flush-top">
   <div class="container">
     <header class="head">
       <div>
         <h2>Checkups for every stage of life</h2>
-        <p>Panels tuned to the markers that matter most at each age.</p>
+        <p>Panels tuned to the markers that matter most at each age, from first check-ups to the years after sixty.</p>
       </div>
+      <a routerLink="/packages" class="more">Compare all checkups</a>
     </header>
     <div class="aud">
       @for (a of audiences; track a.slug) {
-        <a class="aud-tile" routerLink="/packages" [queryParams]="{ for: a.slug }">
-          <app-photo class="aud-photo" [photo]="a.photo" [ratio]="1.2" [widths]="[360, 540, 720]" sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 90vw" />
+        <a [class]="'aud-tile aud-' + a.slug" routerLink="/packages" [queryParams]="{ for: a.slug }">
+          <app-photo class="aud-photo" [photo]="a.photo" [widths]="[480, 800, 1200]" sizes="(min-width: 1024px) 50vw, 90vw" />
+          <span class="aud-shade" aria-hidden="true"></span>
+          <span class="aud-count">{{ a.count }} {{ a.count === 1 ? 'checkup' : 'checkups' }}</span>
           <span class="aud-body">
             <span class="aud-name">{{ a.name }}</span>
             <span class="aud-blurb">{{ a.blurb }}</span>
-            <span class="aud-price">From <b>{{ a.startingAt | inr }}</b></span>
+            <span class="aud-focus">
+              @for (f of a.focus; track f) {
+                <span>{{ f }}</span>
+              }
+            </span>
+            <span class="aud-foot">
+              <span class="aud-price">From <b>{{ a.startingAt | inr }}</b></span>
+              <span class="aud-go" aria-hidden="true"><app-icon name="arrow-up-right" [size]="18" /></span>
+            </span>
           </span>
         </a>
       }
