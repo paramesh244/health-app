@@ -41,84 +41,63 @@ h2 {
 
 .more:hover { color: var(--ink); text-decoration-color: currentColor; }
 
-/* ============ Hero (centred, search-first) ============ */
+/* ============ Hero ============ */
+/* Copy on the left. On the right, a plinth bleeds off the page edge and runs
+   down into the trust band, so the two read as one L-shaped block. */
 .hero {
+  --hero-pt: clamp(28px, 3.6vw, 48px);
+  --hero-pb: clamp(48px, 5vw, 72px);
+  /* Distance from the container's content edge to the viewport edge */
+  --bleed: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter)));
   position: relative;
   overflow: hidden;
   isolation: isolate;
-  padding: clamp(56px, 8vw, 120px) 0 clamp(56px, 7vw, 104px);
+  padding: var(--hero-pt) 0 var(--hero-pb);
   background: var(--canvas);
-  text-align: center;
 }
 
-.hero-glow {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(48% 52% at 50% -6%, rgb(var(--brand-rgb) / 0.16), transparent 70%),
-    radial-gradient(26% 34% at 88% 34%, rgb(var(--accent-rgb) / 0.16), transparent 70%),
-    radial-gradient(26% 34% at 10% 46%, rgb(var(--brand-rgb) / 0.09), transparent 70%);
-}
+.hero-grid { display: grid; gap: 48px; }
 
-.hero-glow::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgb(var(--shadow-rgb) / 0.09) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(60% 55% at 50% 30%, #000 20%, transparent 75%);
+.hero-in {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  animation: rise 720ms var(--ease) both;
 }
-
-.hero-in { display: flex; flex-direction: column; align-items: center; }
-.hero-in > * { animation: rise 720ms var(--ease) both; }
-.hero-in > :nth-child(2) { animation-delay: 70ms; }
-.hero-in > :nth-child(3) { animation-delay: 140ms; }
-.hero-in > :nth-child(4) { animation-delay: 200ms; }
-.hero-in > :nth-child(5) { animation-delay: 260ms; }
-.hero-in > :nth-child(n + 6) { animation-delay: 320ms; }
 
 .live {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 14px 7px 12px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-2);
+  gap: 12px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--brand-600);
 }
 
 .live-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
   background: var(--success);
-  animation: ping 2s infinite;
-}
-
-@keyframes ping {
-  0% { box-shadow: 0 0 0 0 rgb(47 158 110 / 0.5); }
-  70%, 100% { box-shadow: 0 0 0 9px rgb(47 158 110 / 0); }
+  box-shadow: 0 0 0 4px rgb(47 158 110 / 0.16);
 }
 
 .hero h1 {
-  margin-top: 24px;
-  max-width: 13ch;
-  font-size: clamp(2.8rem, 1.5rem + 4.6vw, 5.4rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.025em;
+  margin-top: 22px;
+  max-width: 12ch;
+  font-size: clamp(2.9rem, 1.5rem + 4.6vw, 5.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.032em;
   text-wrap: balance;
 }
 
 .lede {
-  margin-top: 22px;
-  max-width: 54ch;
+  margin-top: 26px;
+  max-width: 44ch;
   font-size: var(--fs-md);
-  line-height: 1.65;
+  line-height: 1.62;
   color: var(--text-2);
 }
 
@@ -127,7 +106,7 @@ h2 {
   display: inline-grid;
   grid-template-columns: 1fr 1fr;
   margin-top: 36px;
-  padding: 5px;
+  padding: 4px;
   border-radius: var(--r-pill);
   background: var(--tint);
 }
@@ -139,7 +118,7 @@ h2 {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 42px;
+  height: 40px;
   padding: 0 18px;
   font-weight: 600;
   font-size: var(--fs-sm);
@@ -151,13 +130,13 @@ h2 {
 
 .thumb {
   position: absolute;
-  top: 5px;
-  bottom: 5px;
-  left: 5px;
-  width: calc(50% - 5px);
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
   border-radius: var(--r-pill);
   background: var(--surface);
-  box-shadow: var(--sh-2);
+  box-shadow: var(--sh-1);
   transition: transform var(--t) var(--ease);
 }
 
@@ -167,33 +146,32 @@ h2 {
   display: flex;
   align-items: center;
   gap: 14px;
-  width: min(680px, 100%);
-  margin-top: 16px;
-  padding: 8px 8px 8px 24px;
+  width: min(600px, 100%);
+  margin-top: 12px;
+  padding: 7px 7px 7px 22px;
   border-radius: var(--r-pill);
   background: var(--surface);
-  border: 1.5px solid var(--line);
-  box-shadow: 0 24px 50px -26px rgb(var(--shadow-rgb) / 0.4);
-  text-align: left;
+  border: 1px solid var(--line-2);
+  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / 0.04), 0 18px 36px -22px rgb(var(--shadow-rgb) / 0.32);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 
 .search:focus-within {
   border-color: var(--brand-600);
-  box-shadow: var(--sh-ring), 0 24px 50px -26px rgb(var(--shadow-rgb) / 0.4);
+  box-shadow: var(--sh-ring), 0 18px 36px -22px rgb(var(--shadow-rgb) / 0.32);
 }
 
 .search > app-icon { color: var(--brand-600); }
-.search .btn { min-height: 52px; padding: 0 28px; }
+.search .btn { min-height: 50px; padding: 0 28px; }
 .field { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; }
 
 .field input {
   width: 100%;
-  height: 52px;
+  height: 50px;
   border: 0;
   outline: 0;
   background: none;
-  font-size: 1.08rem;
+  font-size: 1.06rem;
 }
 
 .typing {
@@ -202,7 +180,7 @@ h2 {
   transform: translateY(-50%);
   overflow: hidden;
   white-space: nowrap;
-  font-size: 1.08rem;
+  font-size: 1.06rem;
   color: var(--faint);
   pointer-events: none;
 }
@@ -222,48 +200,53 @@ h2 {
 
 @keyframes blink { 50% { opacity: 0; } }
 
+/* Shortcuts read as a line of links rather than a row of chips */
 .quick,
 .lab-hint {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 0 16px;
   margin-top: 16px;
   font-size: var(--fs-sm);
   color: var(--muted);
 }
 
 .quick button {
-  padding: 5px 13px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  border: 1px solid var(--line);
+  padding: 6px 0;
   color: var(--text-2);
-  font-weight: 500;
-  transition: border-color var(--t-fast), color var(--t-fast);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-2);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  transition: color var(--t-fast), text-decoration-color var(--t-fast);
 }
 
-.quick button:hover { border-color: var(--brand-400); color: var(--ink); }
+.quick button:hover { color: var(--ink); text-decoration-color: var(--accent); }
+.lab-hint { gap: 8px; padding-block: 6px; }
 .lab-hint > app-icon { color: var(--accent-ink); }
 .lab-hint a { color: var(--brand-600); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
 .proof {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 40px;
+  gap: 10px 14px;
+  width: min(600px, 100%);
+  margin-top: 28px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line-2);
 }
 
 .faces { display: flex; }
 
 .face {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  margin-left: -10px;
-  border: 2.5px solid var(--canvas);
+  margin-left: -9px;
+  border: 2px solid var(--canvas);
 }
 
 .face:first-child { margin-left: 0; }
@@ -280,46 +263,88 @@ h2 {
 .proof b { color: var(--ink); }
 
 @media (max-width: 559px) {
-  .search { padding: 6px 6px 6px 16px; gap: 10px; }
+  .search { padding: 5px 5px 5px 16px; gap: 10px; }
   .search .btn { min-height: 46px; padding: 0 18px; }
   .field input, .typing { font-size: 1rem; }
   .typing .pre { display: none; }
-  .mode button { padding: 0 12px; }
+  .mode { display: grid; width: 100%; }
+  .mode button { padding: 0 10px; }
 }
 
-/* Hero layout with the microscope scene */
-.hero-grid { display: grid; gap: 40px; align-items: center; }
-
-@media (min-width: 1024px) {
-  .hero { text-align: left; padding-block: clamp(48px, 5vw, 80px) clamp(64px, 6vw, 96px); }
-  .hero-grid { grid-template-columns: 1.1fr 0.9fr; gap: 32px; }
-  .hero-in { align-items: flex-start; }
-  .hero h1 { max-width: 12ch; }
-  .lede { max-width: 48ch; }
-  .quick, .lab-hint, .proof { justify-content: flex-start; }
-  .scene { width: min(520px, 100%); }
-}
-
+/* The plinth. Its height comes from the grid row on desktop, so the
+   microscope is sized in container units to stay in proportion with it. */
 .scene {
   position: relative;
-  display: grid;
-  place-items: center;
-  width: min(460px, 86%);
-  margin-inline: auto;
-  aspect-ratio: 1 / 1.05;
-  animation: rise 900ms 200ms var(--ease) both;
+  container-type: size;
+  height: clamp(320px, 84vw, 480px);
+  margin: 0 calc(-1 * var(--bleed)) calc(-1 * var(--hero-pb)) 26%;
+  border-radius: var(--r-xl) 0 0 0;
+  background:
+    radial-gradient(64% 52% at 46% 40%, rgb(var(--brand-rgb) / 0.3), transparent 70%),
+    var(--ink);
+  animation: settle 900ms 120ms var(--ease) both;
 }
 
+@keyframes settle { from { opacity: 0; } }
+
+/* Contact shadow, so the instrument stands on the plinth rather than floating */
+.floor {
+  position: absolute;
+  left: calc(var(--h) * 0.06);
+  bottom: calc(var(--h) * 0.02);
+  width: calc(var(--h) * 0.52);
+  height: calc(var(--h) * 0.06);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.5), transparent);
+}
+
+.scene,
+.art,
+.floor { --h: min(106cqh, 138cqw); }
+
+/* Overhangs the plinth's left edge and top corner onto the page */
 .art {
-  position: relative;
-  width: 145%;
+  position: absolute;
+  left: calc(var(--h) * -0.25);
+  bottom: calc(var(--h) * -0.07);
+  width: var(--h);
   max-width: none;
   height: auto;
-  margin-block: -14% -10%;
+  filter: drop-shadow(14px 22px 26px rgb(0 0 0 / 0.3));
+}
+
+.scene figcaption {
+  position: absolute;
+  top: 28px;
+  right: var(--bleed);
+  max-width: 21ch;
+  padding-top: 12px;
+  border-top: 1px solid rgb(var(--on-ink-rgb) / 0.22);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  color: rgb(var(--on-ink-rgb) / 0.64);
+}
+
+.scene figcaption b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
 @media (max-width: 639px) {
-  .scene { width: min(340px, 94%); margin-top: 8px; }
+  .scene figcaption { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .hero-grid { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0; }
+  .lede { font-size: 1.125rem; }
+  .scene {
+    height: auto;
+    margin: clamp(36px, 3.6vw, 52px) calc(-1 * var(--bleed)) calc(-1 * var(--hero-pb)) 12%;
+  }
+  .scene figcaption { top: 36px; }
 }
 
 /* ============ Trust band ============ */
