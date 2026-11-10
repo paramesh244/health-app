@@ -1,12 +1,6 @@
-export interface Coupon {
-  code: string;
-  title: string;
-  description: string;
-  type: 'percent' | 'flat';
-  value: number;
-  maxDiscount?: number;
-  minOrder: number;
-}
+import { Coupon } from '../../core/models/coupon.model';
+
+export type { Coupon };
 
 export const COUPONS: Coupon[] = [
   { code: 'WELCOME10', title: '10% off your first booking', description: 'Up to ₹300 off. Min. order ₹499.', type: 'percent', value: 10, maxDiscount: 300, minOrder: 499 },

@@ -54,7 +54,6 @@ export interface AudienceTile {
   slug: Audience;
   name: string;
   blurb: string;
-  startingAt: number;
   icon: string;
   /** Key areas the audience's checkups focus on. */
   focus: string[];

@@ -4,8 +4,6 @@ import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { map, startWith, switchMap } from 'rxjs';
 import { Audience, ItemKind, SortKey } from '../../core/models/catalog.model';
 import { CatalogQuery, CatalogService } from '../../core/services/catalog.service';
-import { PACKAGES } from '../../data/mock/packages';
-import { TESTS } from '../../data/mock/tests';
 import { Breadcrumb, Crumb } from '../../shared/components/breadcrumb';
 import { EmptyState } from '../../shared/components/empty-state';
 import { Icon } from '../../shared/components/icon';
@@ -55,7 +53,7 @@ export class CatalogList {
   });
 
   private buildTabs(): { slug: string | null; name: string; count: number }[] {
-    const items = this.isPackages ? PACKAGES : TESTS;
+    const items = this.isPackages ? this.catalog.packages : this.catalog.tests;
     const groups = this.isPackages
       ? this.catalog.audiences.map((a) => ({ ...a, count: items.filter((i) => i.audience.includes(a.slug)).length }))
       : this.catalog.systems.map((s) => ({ ...s, count: items.filter((i) => i.systems.includes(s.slug)).length }));

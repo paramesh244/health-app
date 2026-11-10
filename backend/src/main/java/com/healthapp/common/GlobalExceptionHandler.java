@@ -8,37 +8,68 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.validation.BindException;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 @Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest req) {
+    /** Body/query-object validation (@Valid) — also covers MethodArgumentNotValidException. */
+    @ExceptionHandler(BindException.class)
+    ResponseEntity<ApiError> handleValidation(BindException ex, HttpServletRequest req) {
         Map<String, String> fields = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors()
             .forEach(fe -> fields.putIfAbsent(fe.getField(), fe.getDefaultMessage()));
+        return validationError(fields, req);
+    }
+
+    /** Validation of individual @RequestParam / @PathVariable arguments. */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    ResponseEntity<ApiError> handleMethodValidation(HandlerMethodValidationException ex, HttpServletRequest req) {
+        Map<String, String> fields = new LinkedHashMap<>();
+        ex.getParameterValidationResults().forEach(r -> {
+            String name = r.getMethodParameter().getParameterName();
+            r.getResolvableErrors().forEach(e -> fields.putIfAbsent(name, e.getDefaultMessage()));
+        });
+        return validationError(fields, req);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
+        return validationError(Map.of(ex.getName(), "has an invalid value"), req);
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    ResponseEntity<ApiError> handleNotFound(NotFoundException ex, HttpServletRequest req) {
+        return error(HttpStatus.NOT_FOUND, ex.getMessage(), req);
+    }
+
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<ApiError> handleOther(Exception ex, HttpServletRequest req) {
+        // Spring MVC exceptions (404 no route, 405 wrong method, 415, ResponseStatusException …) carry their own status.
+        if (ex instanceof ErrorResponse er) {
+            HttpStatus status = HttpStatus.valueOf(er.getStatusCode().value());
+            if (status.is5xxServerError()) log.error("Error on {}", req.getRequestURI(), ex);
+            String detail = er.getBody().getDetail();
+            return error(status, detail != null ? detail : status.getReasonPhrase(), req);
+        }
+        log.error("Unhandled error on {}", req.getRequestURI(), ex);
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong", req);
+    }
+
+    private static ResponseEntity<ApiError> validationError(Map<String, String> fields, HttpServletRequest req) {
         HttpStatus status = HttpStatus.BAD_REQUEST;
         return ResponseEntity.status(status).body(new ApiError(
             Instant.now(), status.value(), status.getReasonPhrase(), "Validation failed", req.getRequestURI(), fields));
     }
 
-    @ExceptionHandler(ResponseStatusException.class)
-    ResponseEntity<ApiError> handleStatus(ResponseStatusException ex, HttpServletRequest req) {
-        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+    private static ResponseEntity<ApiError> error(HttpStatus status, String message, HttpServletRequest req) {
         return ResponseEntity.status(status)
-            .body(ApiError.of(status.value(), status.getReasonPhrase(), ex.getReason(), req.getRequestURI()));
-    }
-
-    @ExceptionHandler(Exception.class)
-    ResponseEntity<ApiError> handleUnexpected(Exception ex, HttpServletRequest req) {
-        log.error("Unhandled error on {}", req.getRequestURI(), ex);
-        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
-        return ResponseEntity.status(status)
-            .body(ApiError.of(status.value(), status.getReasonPhrase(), "Something went wrong", req.getRequestURI()));
+            .body(ApiError.of(status.value(), status.getReasonPhrase(), message, req.getRequestURI()));
     }
 }

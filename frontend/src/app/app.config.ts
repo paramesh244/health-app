@@ -8,6 +8,7 @@ import {
 } from '@angular/router';
 
 import { routes } from './app.routes';
+import { provideDataServices } from './core/config/data-services';
 import { BrandTitleStrategy } from './core/config/title-strategy';
 
 export const appConfig: ApplicationConfig = {
@@ -21,5 +22,6 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions({ skipInitialTransition: true }),
     ),
     { provide: TitleStrategy, useClass: BrandTitleStrategy },
+    provideDataServices(),
   ],
 };

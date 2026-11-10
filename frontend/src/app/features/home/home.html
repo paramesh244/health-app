@@ -139,7 +139,9 @@
               }
             </span>
             <span class="aud-foot">
-              <span class="aud-price">From <b>{{ a.startingAt | inr }}</b></span>
+              @if (a.startingAt !== null) {
+                <span class="aud-price">From <b>{{ a.startingAt | inr }}</b></span>
+              }
               <span class="aud-go" aria-hidden="true"><app-icon name="arrow-up-right" [size]="18" /></span>
             </span>
           </span>

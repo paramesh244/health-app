@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BRAND } from '../core/config/brand';
-import { TESTS } from '../data/mock/tests';
+import { CatalogService } from '../core/services/catalog.service';
 import { LocationService } from '../core/services/location.service';
 import { Icon } from '../shared/components/icon';
 import { Logo } from '../shared/components/logo';
@@ -112,6 +112,6 @@ import { Logo } from '../shared/components/logo';
 export class Footer {
   protected readonly brand = inject(BRAND);
   protected readonly location = inject(LocationService);
-  protected readonly popular = TESTS.slice(0, 32);
+  protected readonly popular = inject(CatalogService).tests.slice(0, 32);
   protected readonly year = new Date().getFullYear();
 }

@@ -1,4 +1,10 @@
-import { AudienceTile, BodySystem, HealthCondition } from '../../core/models/catalog.model';
+import { AudienceTile, BodySystem, HealthCondition } from '../models/catalog.model';
+
+/**
+ * Browse categories — app config, the same in mock and API mode (not served by the backend).
+ * Catalog items reference these by slug. The backend's CHECK constraints on catalog_item
+ * (migration V5__categories_to_frontend.sql) list the same slugs: add or rename a slug in both places.
+ */
 
 export const BODY_SYSTEMS: BodySystem[] = [
   { slug: 'blood', name: 'Blood', icon: 'drop', blurb: 'Counts, clotting & anaemia' },
@@ -27,8 +33,8 @@ export const HEALTH_CONDITIONS: HealthCondition[] = [
 ];
 
 export const AUDIENCES: AudienceTile[] = [
-  { slug: 'women', name: 'Women', blurb: 'Hormones, iron, bone & thyroid care', startingAt: 1299, icon: 'woman', focus: ['Hormones', 'Thyroid', 'Iron', 'Bone health'] },
-  { slug: 'men', name: 'Men', blurb: 'Heart, testosterone & metabolic health', startingAt: 1199, icon: 'man', focus: ['Heart', 'Testosterone', 'Liver'] },
-  { slug: 'seniors', name: 'Seniors 60+', blurb: 'Comprehensive age-smart screening', startingAt: 1999, icon: 'senior', focus: ['Heart', 'Kidney', 'Bone'] },
-  { slug: 'kids', name: 'Kids', blurb: 'Growth, nutrition & immunity', startingAt: 899, icon: 'child', focus: ['Growth', 'Vitamins', 'Immunity'] },
+  { slug: 'women', name: 'Women', blurb: 'Hormones, iron, bone & thyroid care', icon: 'woman', focus: ['Hormones', 'Thyroid', 'Iron', 'Bone health'] },
+  { slug: 'men', name: 'Men', blurb: 'Heart, testosterone & metabolic health', icon: 'man', focus: ['Heart', 'Testosterone', 'Liver'] },
+  { slug: 'seniors', name: 'Seniors 60+', blurb: 'Comprehensive age-smart screening', icon: 'senior', focus: ['Heart', 'Kidney', 'Bone'] },
+  { slug: 'kids', name: 'Kids', blurb: 'Growth, nutrition & immunity', icon: 'child', focus: ['Growth', 'Vitamins', 'Immunity'] },
 ];

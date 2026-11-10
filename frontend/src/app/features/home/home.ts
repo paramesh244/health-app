@@ -5,10 +5,8 @@ import { BRAND } from '../../core/config/brand';
 import { CatalogService } from '../../core/services/catalog.service';
 import { LocationService } from '../../core/services/location.service';
 import { UiService } from '../../core/services/ui.service';
-import { CENTRES } from '../../data/mock/cities-centres';
 import { FAQS, TESTIMONIALS } from '../../data/mock/content';
 import { MEDIA } from '../../data/mock/media';
-import { PACKAGES } from '../../data/mock/packages';
 import { AccordionItem } from '../../shared/components/accordion';
 import { Icon } from '../../shared/components/icon';
 import { ItemCard } from '../../shared/components/item-card';
@@ -37,11 +35,16 @@ export class Home {
   protected readonly popular = toSignal(this.catalog.popularTests());
   protected readonly seasonal = toSignal(this.catalog.seasonal());
 
-  protected readonly audiences = this.catalog.audiences.map((a) => ({
-    ...a,
-    photo: MEDIA.audience[a.slug],
-    count: PACKAGES.filter((p) => p.audience.includes(a.slug)).length,
-  }));
+  protected readonly audiences = this.catalog.audiences.map((a) => {
+    const packages = this.catalog.packages.filter((p) => p.audience.includes(a.slug));
+    return {
+      ...a,
+      photo: MEDIA.audience[a.slug],
+      count: packages.length,
+      /** Cheapest checkup for this audience; null hides the "From ₹X" label. */
+      startingAt: packages.length ? Math.min(...packages.map((p) => p.price)) : null,
+    };
+  });
 
   /** Registered with UiService so the header can dock it into the navbar on scroll. */
   private readonly heroSearch = viewChild.required<ElementRef<HTMLElement>>('heroSearch');
@@ -50,7 +53,7 @@ export class Home {
   private readonly hints = ['full body checkup', 'thyroid profile', 'Vitamin D', 'HbA1c for diabetes', 'dengue test', 'lipid profile'];
   protected readonly testimonials = TESTIMONIALS.map((t, i) => ({ ...t, photo: MEDIA.people[i % MEDIA.people.length] }));
   protected readonly faqs = FAQS.slice(0, 6).map((f) => ({ ...f, q: f.q.replace('{brand}', this.brand.name) }));
-  protected readonly centreCount = CENTRES.length;
+  protected readonly centreCount = this.location.allCentres.length;
   protected readonly quick = ['Full body checkup', 'Thyroid', 'Vitamin D', 'Diabetes'];
 
   protected readonly trust = [

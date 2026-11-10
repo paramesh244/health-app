@@ -4,8 +4,8 @@ import { CatalogItem } from '../../core/models/catalog.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { CatalogService } from '../../core/services/catalog.service';
+import { CouponService } from '../../core/services/coupon.service';
 import { FREE_COLLECTION_THRESHOLD, evaluateCoupon } from '../../core/utils/pricing';
-import { COUPONS } from '../../data/mock/coupons';
 import { AddToCart } from '../../shared/components/add-to-cart';
 import { EmptyState } from '../../shared/components/empty-state';
 import { Icon } from '../../shared/components/icon';
@@ -33,7 +33,7 @@ export class Cart {
   private readonly catalog = inject(CatalogService);
   private readonly router = inject(Router);
 
-  protected readonly coupons = COUPONS;
+  protected readonly coupons = inject(CouponService).coupons;
   protected readonly threshold = FREE_COLLECTION_THRESHOLD;
   protected readonly couponInput = signal(this.cart.couponCode() ?? '');
   protected readonly couponError = signal('');
