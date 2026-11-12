@@ -68,11 +68,13 @@
         @if (error()) {
           <p class="field-error" role="alert">{{ error() }}</p>
         }
-        <div class="demo">
-          <app-icon name="info" [size]="16" />
-          <span>Demo mode: any 6 digits work.</span>
-          <button type="button" class="link" (click)="fillDemo()">Use {{ demoOtp }}</button>
-        </div>
+        @if (auth.demoOtp(); as code) {
+          <div class="demo">
+            <app-icon name="info" [size]="16" />
+            <span>{{ auth.demoHint }}</span>
+            <button type="button" class="link" (click)="fillDemo(code)">Use {{ code }}</button>
+          </div>
+        }
         <button class="btn btn--lg btn--block" type="button" [disabled]="busy() || otp().join('').length !== 6" (click)="verify()">
           @if (busy()) { <span class="spin"></span> Verifying… } @else { Verify & continue }
         </button>

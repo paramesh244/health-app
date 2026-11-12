@@ -1,0 +1,67 @@
+package com.healthapp.account;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+
+import com.healthapp.account.AccountDtos.AddressDto;
+import com.healthapp.account.AccountDtos.AddressRequest;
+import com.healthapp.account.AccountDtos.Saved;
+import com.healthapp.common.BusinessRuleException;
+import com.healthapp.common.NotFoundException;
+import com.healthapp.location.LocationDtos.CityDto;
+import com.healthapp.location.LocationService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class AddressService {
+
+    static final int MAX_ADDRESSES = 20;
+
+    private final AddressRepository addresses;
+    private final LocationService locations;
+    private final Clock clock;
+
+    @Transactional(readOnly = true)
+    public List<AddressDto> list(UUID userId) {
+        return addresses.findByUserIdOrderByCreatedAt(userId).stream().map(AddressDto::from).toList();
+    }
+
+    /** Creates or updates; the pincode must be serviceable and decides the city. */
+    @Transactional
+    public Saved<AddressDto> upsert(UUID userId, UUID id, AddressRequest req) {
+        CityDto city = locations.cityForPincode(locations.cities(), req.pincode())
+            .orElseThrow(() -> BusinessRuleException.unprocessable("We don't serve " + req.pincode() + " yet. Try a nearby pincode."));
+        Instant now = clock.instant();
+        Address a = addresses.findById(id).orElse(null);
+        if (a != null && !a.getUserId().equals(userId)) throw NotFoundException.of("Address", id);
+        boolean created = a == null;
+        if (created && addresses.countByUserId(userId) >= MAX_ADDRESSES) {
+            throw BusinessRuleException.unprocessable("You can save up to " + MAX_ADDRESSES + " addresses.");
+        }
+        if (created) a = new Address(id, userId, now);
+        a.setLabel(req.label());
+        a.setLine1(req.line1().trim());
+        a.setLine2(blankToNull(req.line2()));
+        a.setLandmark(blankToNull(req.landmark()));
+        a.setCity(city.name());
+        a.setPincode(req.pincode());
+        a.setUpdatedAt(now);
+        return new Saved<>(AddressDto.from(addresses.save(a)), created);
+    }
+
+    @Transactional
+    public void delete(UUID userId, UUID id) {
+        Address a = addresses.findById(id).filter(x -> x.getUserId().equals(userId))
+            .orElseThrow(() -> NotFoundException.of("Address", id));
+        addresses.delete(a);
+    }
+
+    private static String blankToNull(String s) {
+        return s == null || s.isBlank() ? null : s.trim();
+    }
+}

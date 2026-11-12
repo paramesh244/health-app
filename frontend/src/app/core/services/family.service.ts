@@ -1,29 +1,22 @@
-import { Injectable, computed } from '@angular/core';
+import { Signal, computed } from '@angular/core';
 import { Patient } from '../models/user.model';
-import { SEED_FAMILY } from '../../data/mock/account-seed';
-import { persistedSignal } from './persisted-signal';
-import { uid } from '../utils/id';
 
-@Injectable({ providedIn: 'root' })
-export class FamilyService {
-  readonly members = persistedSignal<Patient[]>('family', SEED_FAMILY);
+/**
+ * The signed-in user's family members. MockFamilyService (localStorage) or HttpFamilyService (backend),
+ * chosen by IS_MOCK. Writes are synchronous for callers: `add` returns the new member (with its id) at once.
+ */
+export abstract class FamilyService {
+  abstract readonly members: Signal<Patient[]>;
   readonly self = computed(() => this.members().find((m) => m.relation === 'Self'));
+
+  /** Loads the members of the signed-in user; called by the app initializer. */
+  abstract load(): Promise<void>;
 
   get(id: string): Patient | undefined {
     return this.members().find((m) => m.id === id);
   }
 
-  add(data: Omit<Patient, 'id'>): Patient {
-    const patient = { ...data, id: uid('pt-') };
-    this.members.update((m) => [...m, patient]);
-    return patient;
-  }
-
-  update(id: string, data: Omit<Patient, 'id'>): void {
-    this.members.update((m) => m.map((p) => (p.id === id ? { ...data, id } : p)));
-  }
-
-  remove(id: string): void {
-    this.members.update((m) => m.filter((p) => p.id !== id));
-  }
+  abstract add(data: Omit<Patient, 'id'>): Patient;
+  abstract update(id: string, data: Omit<Patient, 'id'>): void;
+  abstract remove(id: string): void;
 }

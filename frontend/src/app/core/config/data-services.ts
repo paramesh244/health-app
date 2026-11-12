@@ -1,33 +1,49 @@
-import { provideHttpClient, withFetch } from '@angular/common/http';
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { EnvironmentProviders, inject, makeEnvironmentProviders, provideAppInitializer } from '@angular/core';
 import { environment } from '../../../environments/environment';
+import { AddressService } from '../services/address.service';
+import { AuthService } from '../services/auth.service';
 import { CatalogService } from '../services/catalog.service';
 import { CouponService } from '../services/coupon.service';
+import { FamilyService } from '../services/family.service';
+import { authInterceptor } from '../services/http/auth.interceptor';
+import { HttpAddressService } from '../services/http/http-address.service';
+import { HttpAuthService } from '../services/http/http-auth.service';
 import { HttpCatalogService } from '../services/http/http-catalog.service';
 import { HttpCouponService } from '../services/http/http-coupon.service';
+import { HttpFamilyService } from '../services/http/http-family.service';
 import { HttpLocationService } from '../services/http/http-location.service';
 import { LocationService } from '../services/location.service';
+import { MockAddressService } from '../services/mock/mock-address.service';
+import { MockAuthService } from '../services/mock/mock-auth.service';
 import { MockCatalogService } from '../services/mock/mock-catalog.service';
 import { MockCouponService } from '../services/mock/mock-coupon.service';
+import { MockFamilyService } from '../services/mock/mock-family.service';
 import { MockLocationService } from '../services/mock/mock-location.service';
 
 /**
  * Chooses mock or API-backed data services from IS_MOCK in .env:
- *   IS_MOCK=true          → Mock* services (in-memory data, no backend calls)
- *   IS_MOCK=false/missing → Http* services (Spring Boot backend at API_URL)
+ *   IS_MOCK=true          → Mock* services (in-memory/localStorage data, no backend calls)
+ *   IS_MOCK=false/missing → Http* services (Spring Boot backend at API_URL, JWT auth)
  * Components inject the abstract services and never know which one they got.
  */
 export function provideDataServices(): EnvironmentProviders {
   const mock = environment.isMock;
   return makeEnvironmentProviders([
-    provideHttpClient(withFetch()),
+    provideHttpClient(withFetch(), withInterceptors(mock ? [] : [authInterceptor])),
     { provide: CatalogService, useClass: mock ? MockCatalogService : HttpCatalogService },
     { provide: LocationService, useClass: mock ? MockLocationService : HttpLocationService },
     { provide: CouponService, useClass: mock ? MockCouponService : HttpCouponService },
-    // Reference data the UI reads synchronously is loaded before the first render.
+    { provide: AuthService, useClass: mock ? MockAuthService : HttpAuthService },
+    { provide: FamilyService, useClass: mock ? MockFamilyService : HttpFamilyService },
+    { provide: AddressService, useClass: mock ? MockAddressService : HttpAddressService },
+    // Data the UI reads synchronously is loaded before the first render.
     provideAppInitializer(() => {
-      const loads = [inject(CatalogService).load(), inject(LocationService).load(), inject(CouponService).load()];
-      return Promise.all(loads).then(
+      const [catalog, location, coupons] = [inject(CatalogService), inject(LocationService), inject(CouponService)];
+      const [auth, family, addresses] = [inject(AuthService), inject(FamilyService), inject(AddressService)];
+      const reference = Promise.all([catalog.load(), location.load(), coupons.load()]);
+      const account = auth.load().then(() => Promise.all([family.load(), addresses.load()]));
+      return Promise.all([reference, account]).then(
         () => undefined,
         (err: unknown) => console.error(`[api] Could not load data from ${environment.apiUrl}. Is the backend running?`, err),
       );

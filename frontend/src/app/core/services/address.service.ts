@@ -1,28 +1,21 @@
-import { Injectable } from '@angular/core';
+import { Signal } from '@angular/core';
 import { Address } from '../models/user.model';
-import { SEED_ADDRESSES } from '../../data/mock/account-seed';
-import { persistedSignal } from './persisted-signal';
-import { uid } from '../utils/id';
 
-@Injectable({ providedIn: 'root' })
-export class AddressService {
-  readonly addresses = persistedSignal<Address[]>('addresses', SEED_ADDRESSES);
+/**
+ * The signed-in user's saved addresses. MockAddressService (localStorage) or HttpAddressService (backend),
+ * chosen by IS_MOCK. Writes are synchronous for callers: `add` returns the new address (with its id) at once.
+ */
+export abstract class AddressService {
+  abstract readonly addresses: Signal<Address[]>;
+
+  /** Loads the addresses of the signed-in user; called by the app initializer. */
+  abstract load(): Promise<void>;
 
   get(id: string): Address | undefined {
     return this.addresses().find((a) => a.id === id);
   }
 
-  add(data: Omit<Address, 'id'>): Address {
-    const address = { ...data, id: uid('ad-') };
-    this.addresses.update((a) => [...a, address]);
-    return address;
-  }
-
-  update(id: string, data: Omit<Address, 'id'>): void {
-    this.addresses.update((a) => a.map((x) => (x.id === id ? { ...data, id } : x)));
-  }
-
-  remove(id: string): void {
-    this.addresses.update((a) => a.filter((x) => x.id !== id));
-  }
+  abstract add(data: Omit<Address, 'id'>): Address;
+  abstract update(id: string, data: Omit<Address, 'id'>): void;
+  abstract remove(id: string): void;
 }

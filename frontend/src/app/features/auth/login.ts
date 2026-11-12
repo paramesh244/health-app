@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, signal, viewChildren } from '@angular/core';
 import { Router } from '@angular/router';
 import { BRAND } from '../../core/config/brand';
-import { AuthService, DEMO_OTP } from '../../core/services/auth.service';
+import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 import { Icon } from '../../shared/components/icon';
 import { Logo } from '../../shared/components/logo';
@@ -14,13 +14,12 @@ import { Logo } from '../../shared/components/logo';
   styleUrl: './login.css',
 })
 export class Login {
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   protected readonly brand = inject(BRAND);
   readonly returnUrl = input<string>('/account/bookings');
 
-  protected readonly demoOtp = DEMO_OTP;
   protected readonly step = signal<'phone' | 'otp'>('phone');
   protected readonly phone = signal('');
   protected readonly otp = signal<string[]>(Array(6).fill(''));
@@ -81,8 +80,8 @@ export class Login {
     if (e.key === 'Backspace' && !this.otp()[i] && i > 0) this.boxes()[i - 1].nativeElement.focus();
   }
 
-  protected fillDemo(): void {
-    this.otp.set(DEMO_OTP.split(''));
+  protected fillDemo(code: string): void {
+    this.otp.set(code.split(''));
     this.verify();
   }
 
@@ -92,7 +91,8 @@ export class Login {
     this.auth.verifyOtp(this.phone(), this.otp().join('')).subscribe({
       next: (user) => {
         this.auth.login(user);
-        this.toast.show(`Welcome, ${user.name.split(' ')[0]}!`);
+        const first = user.name.trim().split(' ')[0];
+        this.toast.show(first ? `Welcome, ${first}!` : 'Welcome! Add your name in your profile.');
         this.router.navigateByUrl(this.returnUrl() || '/account/bookings');
       },
       error: (e: Error) => {
@@ -104,8 +104,13 @@ export class Login {
 
   protected resend(): void {
     if (this.resendIn() > 0) return;
-    this.toast.show('A new code has been sent', 'info');
-    this.startTimer();
+    this.auth.requestOtp(this.phone()).subscribe({
+      next: () => {
+        this.toast.show('A new code has been sent', 'info');
+        this.startTimer();
+      },
+      error: (e: Error) => this.error.set(e.message),
+    });
   }
 
   private startTimer(): void {

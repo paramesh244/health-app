@@ -24,6 +24,17 @@ app:
     allowed-origins: ${CORS_ORIGINS:http://localhost:4200}
   jwt:
     secret: ${JWT_SECRET:dev-only-change-me-to-a-32-byte-or-longer-secret}
+    issuer: healthapp
+    access-ttl: ${JWT_ACCESS_TTL:15m}
+    refresh-ttl: ${JWT_REFRESH_TTL:30d}
+  otp:
+    ttl: 5m
+    max-attempts: 5
+    resend-cooldown: 30s
+    max-per-hour: 5
+    # DEV ONLY: when set, every login code is this value and it is returned by POST /api/auth/otp.
+    # Never set it in production.
+    dev-code: ${OTP_DEV_CODE:}
 
 management:
   endpoints:

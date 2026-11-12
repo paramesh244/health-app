@@ -21,3 +21,19 @@ export function undefinedOn404<T>(source: Observable<T>): Observable<T | undefin
     catchError((err: unknown) => (err instanceof HttpErrorResponse && err.status === 404 ? of(undefined) : throwError(() => err))),
   );
 }
+
+/** A user-facing message for an API error: the first field error, else the server's message. */
+export function apiErrorMessage(err: unknown): string {
+  if (err instanceof HttpErrorResponse) {
+    if (err.status === 0) return "Can't reach the server. Check your connection and try again.";
+    const body = err.error as { message?: string; fieldErrors?: Record<string, string> } | null;
+    const field = body?.fieldErrors ? Object.values(body.fieldErrors)[0] : undefined;
+    return field || body?.message || 'Something went wrong. Please try again.';
+  }
+  return err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+}
+
+/** Rethrows API errors as plain `Error(message)`, the shape the mock services throw and components display. */
+export function friendlyErrors<T>(source: Observable<T>): Observable<T> {
+  return source.pipe(catchError((err: unknown) => throwError(() => new Error(apiErrorMessage(err)))));
+}

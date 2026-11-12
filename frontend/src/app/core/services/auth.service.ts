@@ -1,38 +1,35 @@
-import { Injectable, computed } from '@angular/core';
-import { Observable, delay, of, throwError } from 'rxjs';
+import { computed, signal } from '@angular/core';
+import { Observable } from 'rxjs';
 import { User } from '../models/user.model';
 import { persistedSignal } from './persisted-signal';
 
 export const DEMO_OTP = '123456';
 
-@Injectable({ providedIn: 'root' })
-export class AuthService {
+/**
+ * Phone + one-time-code login. MockAuthService (any code works) or HttpAuthService (backend, JWT),
+ * chosen by IS_MOCK. Components use only this API.
+ */
+export abstract class AuthService {
   readonly user = persistedSignal<User | null>('user', null);
   readonly isLoggedIn = computed(() => this.user() !== null);
-  readonly firstName = computed(() => this.user()?.name.split(' ')[0] ?? '');
+  /** First name for greetings; "there" until the user has set their name ("Hi, there"). */
+  readonly firstName = computed(() => this.user()?.name.trim().split(' ')[0] || 'there');
 
-  requestOtp(phone: string): Observable<{ sent: true }> {
-    if (!/^[6-9]\d{9}$/.test(phone)) return throwError(() => new Error('Enter a valid 10-digit mobile number'));
-    return of({ sent: true as const }).pipe(delay(700));
-  }
+  /** Code to offer on the login screen — only in mock mode or against a development backend. */
+  readonly demoOtp = signal<string | null>(null);
+  abstract readonly demoHint: string;
 
-  /** Mock verification: any 6-digit code works. */
-  verifyOtp(phone: string, otp: string): Observable<User> {
-    if (!/^\d{6}$/.test(otp)) return throwError(() => new Error('Enter the 6-digit code'));
-    const existing = this.user();
-    const user: User = existing?.phone === phone ? existing : { id: 'u-' + phone.slice(-4), phone, name: 'Aarav Mehta', email: 'aarav.mehta@example.com' };
-    return of(user).pipe(delay(800));
-  }
+  /** Restores/validates the saved session; called once by the app initializer. */
+  abstract load(): Promise<void>;
+
+  /** Errors are plain `Error`s with a user-facing message. */
+  abstract requestOtp(phone: string): Observable<{ sent: true }>;
+  abstract verifyOtp(phone: string, otp: string): Observable<User>;
 
   login(user: User): void {
     this.user.set(user);
   }
 
-  updateProfile(patch: Partial<Pick<User, 'name' | 'email'>>): void {
-    this.user.update((u) => (u ? { ...u, ...patch } : u));
-  }
-
-  logout(): void {
-    this.user.set(null);
-  }
+  abstract updateProfile(patch: Partial<Pick<User, 'name' | 'email'>>): void;
+  abstract logout(): void;
 }
