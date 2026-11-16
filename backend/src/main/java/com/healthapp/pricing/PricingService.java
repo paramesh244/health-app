@@ -47,7 +47,7 @@ public class PricingService {
             }
             return new PricedLine(item.price(), item.mrp(), l.qty());
         }).toList();
-        return computeBill(lines, req.couponCode(), req.mode(), coupons.available());
+        return price(lines, req.couponCode(), req.mode());
     }
 
     static Bill computeBill(List<PricedLine> lines, String couponCode, String mode, List<CouponDto> available,
@@ -62,8 +62,9 @@ public class PricingService {
         return new Bill(mrp, price, mrp.subtract(price), coupon, eval.result().ok() ? eval.code() : null, fee, total, eval.result());
     }
 
-    Bill computeBill(List<PricedLine> lines, String couponCode, String mode, List<CouponDto> available) {
-        return computeBill(lines, couponCode, mode, available, rules);
+    /** Prices lines whose unit prices the caller already took from the catalog (used by bookings). */
+    public Bill price(List<PricedLine> lines, String couponCode, String mode) {
+        return computeBill(lines, couponCode, mode, coupons.available(), rules);
     }
 
     record Evaluated(CouponResult result, String code) {}

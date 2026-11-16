@@ -34,6 +34,10 @@ public class LocationService {
         return centres.findByActiveTrueOrderBySortOrder().stream().map(CentreDto::from).toList();
     }
 
+    public Optional<CentreDto> centre(String id) {
+        return centres().stream().filter(c -> c.id().equals(id)).findFirst();
+    }
+
     /** City serving the pincode, if any. Used by serviceability checks here and by address/booking validation later. */
     public Optional<CityDto> cityForPincode(List<CityDto> all, String pincode) {
         if (pincode == null || !PINCODE.matcher(pincode).matches()) return Optional.empty();

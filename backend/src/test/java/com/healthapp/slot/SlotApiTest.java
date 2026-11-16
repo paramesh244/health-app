@@ -33,9 +33,12 @@ class SlotApiTest extends IntegrationTest {
         assertThat(dates).hasSize(7).first().isEqualTo(today.toString());
         List<Map<String, Object>> tomorrow = JsonPath.read(json, "$[1].slots");
         assertThat(tomorrow).hasSize(12);
+        // capacity 6 minus whatever other tests have booked into this slot
+        List<Integer> booked = jdbc.queryForList(
+            "select booked_count from slot_usage where slot_date = ? and slot_key = 'lab-0700'", Integer.class, today.plusDays(1));
         assertThat(tomorrow.get(0)).containsEntry("id", today.plusDays(1) + "_lab-0700")
             .containsEntry("start", "07:00").containsEntry("end", "07:30").containsEntry("period", "Morning")
-            .containsEntry("available", 6).doesNotContainKey("express");
+            .containsEntry("available", 6 - (booked.isEmpty() ? 0 : booked.get(0))).doesNotContainKey("express");
     }
 
     @Test

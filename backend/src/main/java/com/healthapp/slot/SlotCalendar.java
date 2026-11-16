@@ -67,9 +67,7 @@ final class SlotCalendar {
             && (b.getCitySlug() == null || b.getCitySlug().equals(city)));
     }
 
-    /** Morning before 12:00, Afternoon before 16:00, else Evening — as in the frontend. */
     static String period(LocalTime start) {
-        int h = start.getHour();
-        return h < 12 ? "Morning" : h < 16 ? "Afternoon" : "Evening";
+        return SlotPeriods.of(start);
     }
 }

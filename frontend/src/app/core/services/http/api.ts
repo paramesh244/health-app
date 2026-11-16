@@ -22,6 +22,13 @@ export function undefinedOn404<T>(source: Observable<T>): Observable<T | undefin
   );
 }
 
+/** An Error from an API call: the user-facing message plus the HTTP status and the server's reason code. */
+export interface ApiFailure extends Error {
+  status?: number;
+  /** Machine-readable reason from the backend, e.g. SLOT_FULL, PRICE_CHANGED, TOO_LATE. */
+  code?: string;
+}
+
 /** A user-facing message for an API error: the first field error, else the server's message. */
 export function apiErrorMessage(err: unknown): string {
   if (err instanceof HttpErrorResponse) {
@@ -33,7 +40,16 @@ export function apiErrorMessage(err: unknown): string {
   return err instanceof Error ? err.message : 'Something went wrong. Please try again.';
 }
 
-/** Rethrows API errors as plain `Error(message)`, the shape the mock services throw and components display. */
+/** Rethrows API errors as `Error(message)` (the shape mock services throw), with `status` and `code` attached. */
 export function friendlyErrors<T>(source: Observable<T>): Observable<T> {
-  return source.pipe(catchError((err: unknown) => throwError(() => new Error(apiErrorMessage(err)))));
+  return source.pipe(
+    catchError((err: unknown) => {
+      const failure: ApiFailure = new Error(apiErrorMessage(err));
+      if (err instanceof HttpErrorResponse) {
+        failure.status = err.status;
+        failure.code = (err.error as { code?: string } | null)?.code;
+      }
+      return throwError(() => failure);
+    }),
+  );
 }

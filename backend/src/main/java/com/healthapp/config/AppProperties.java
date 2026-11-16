@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /** Typed binding for the {@code app.*} block in application.yml. */
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(Cors cors, Jwt jwt, Otp otp, Slots slots, Pricing pricing) {
+public record AppProperties(Cors cors, Jwt jwt, Otp otp, Slots slots, Pricing pricing, Bookings bookings, Dev dev) {
 
     public record Cors(List<String> allowedOrigins) {}
 
@@ -42,4 +42,10 @@ public record AppProperties(Cors cors, Jwt jwt, Otp otp, Slots slots, Pricing pr
 
     /** Home collection is free at or above the threshold, otherwise the fee applies. */
     public record Pricing(BigDecimal freeCollectionThreshold, BigDecimal collectionFee) {}
+
+    /** Reschedule/cancel are allowed until {@code changeCutoff} before the slot starts. */
+    public record Bookings(Duration changeCutoff) {}
+
+    /** Development helpers; all off by default. */
+    public record Dev(boolean autoAssign, Duration autoAssignDelay) {}
 }

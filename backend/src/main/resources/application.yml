@@ -10,6 +10,8 @@ spring:
     password: ${DB_PASSWORD:healthapp}
   jpa:
     open-in-view: false
+    properties:
+      hibernate.default_batch_fetch_size: 50   # load booking children in batches, not one query per booking
     hibernate:
       ddl-auto: validate # Flyway owns the schema
   flyway:
@@ -44,6 +46,12 @@ app:
   pricing:
     free-collection-threshold: 999
     collection-fee: 99
+  bookings:
+    change-cutoff: 1h            # reschedule/cancel allowed until this long before the slot (FAQ promise)
+  dev:
+    # DEV ONLY: assign an eMedic automatically a few seconds after booking (stands in for the ops team).
+    auto-assign: ${DEV_AUTO_ASSIGN:false}
+    auto-assign-delay: 8s
 
 management:
   endpoints:

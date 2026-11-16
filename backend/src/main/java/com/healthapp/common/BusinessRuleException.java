@@ -9,14 +9,29 @@ import org.springframework.http.HttpStatus;
 public class BusinessRuleException extends RuntimeException {
 
     private final HttpStatus status;
+    private final String code;
 
     public BusinessRuleException(HttpStatus status, String message) {
+        this(status, null, message);
+    }
+
+    /** {@code code} is a stable, machine-readable reason (e.g. SLOT_FULL) returned in ApiError.code. */
+    public BusinessRuleException(HttpStatus status, String code, String message) {
         super(message);
         this.status = status;
+        this.code = code;
     }
 
     public HttpStatus getStatus() {
         return status;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public static BusinessRuleException conflict(String code, String message) {
+        return new BusinessRuleException(HttpStatus.CONFLICT, code, message);
     }
 
     public static BusinessRuleException badRequest(String message) {

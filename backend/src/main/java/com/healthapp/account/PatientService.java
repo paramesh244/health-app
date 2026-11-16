@@ -33,6 +33,18 @@ public class PatientService {
             .toList();
     }
 
+    /** The user's members with these ids, in the order given; throws 422 if any isn't theirs. */
+    @Transactional(readOnly = true)
+    public List<PatientDto> findOwned(UUID userId, List<UUID> ids) {
+        java.util.Map<UUID, Patient> owned = patients.findAllById(ids).stream()
+            .filter(p -> p.getUserId().equals(userId))
+            .collect(java.util.stream.Collectors.toMap(Patient::getId, p -> p));
+        if (owned.size() != new java.util.HashSet<>(ids).size()) {
+            throw BusinessRuleException.unprocessable("One of the selected people is no longer in your family list.");
+        }
+        return ids.stream().distinct().map(owned::get).map(PatientDto::from).toList();
+    }
+
     /** Creates the member with this id, or updates it if the user already owns it. */
     @Transactional
     public Saved<PatientDto> upsert(UUID userId, UUID id, PatientRequest req) {

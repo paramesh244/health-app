@@ -11,13 +11,13 @@ import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 /** A recurring bookable window, e.g. home visits 07:00–08:00 every day, capacity 5. */
@@ -76,7 +76,7 @@ interface SlotBlackoutRepository extends JpaRepository<SlotBlackout, UUID> {
     List<SlotBlackout> findByDateBetween(LocalDate from, LocalDate to);
 }
 
-/** Bookings taken for one slot on one day. Updated by bookings in Phase 5 (optimistic locking). */
+/** Bookings taken for one slot on one day. Changed only through the atomic queries in SlotUsageRepository. */
 @Entity
 @Table(name = "slot_usage")
 @Getter
@@ -101,12 +101,24 @@ class SlotUsage {
     @EmbeddedId
     private Key id;
     private int bookedCount;
-
-    @Version
-    private int version;
 }
 
 interface SlotUsageRepository extends JpaRepository<SlotUsage, SlotUsage.Key> {
     @Query("select u from SlotUsage u where u.id.slotDate between :from and :to")
     List<SlotUsage> findBetween(LocalDate from, LocalDate to);
+
+    /** Takes one place if the slot isn't full; returns 1 on success, 0 when full. Safe under concurrency. */
+    @Modifying
+    @Query(nativeQuery = true, value = """
+        INSERT INTO slot_usage (slot_date, slot_key, booked_count) VALUES (:date, :key, 1)
+        ON CONFLICT (slot_date, slot_key) DO UPDATE
+            SET booked_count = slot_usage.booked_count + 1, version = slot_usage.version + 1
+            WHERE slot_usage.booked_count < :capacity""")
+    int takeOne(LocalDate date, String key, int capacity);
+
+    @Modifying
+    @Query(nativeQuery = true, value = """
+        UPDATE slot_usage SET booked_count = booked_count - 1, version = version + 1
+        WHERE slot_date = :date AND slot_key = :key AND booked_count > 0""")
+    int releaseOne(LocalDate date, String key);
 }

@@ -7,6 +7,7 @@ import { BookingService } from '../../core/services/booking.service';
 import { CartService } from '../../core/services/cart.service';
 import { FamilyService } from '../../core/services/family.service';
 import { LocationService } from '../../core/services/location.service';
+import { ApiFailure } from '../../core/services/http/api';
 import { PricingService, QuoteRequest } from '../../core/services/pricing.service';
 import { ToastService } from '../../core/services/toast.service';
 import { UiService } from '../../core/services/ui.service';
@@ -86,6 +87,8 @@ export class Checkout {
     ),
   );
   private readonly quoted = signal<{ key: string; bill: Bill } | null>(null);
+  /** Bumped to force a fresh quote (e.g. after the server reports PRICE_CHANGED). */
+  private readonly requote = signal(0);
   protected readonly bill = computed(() => {
     const q = this.quoted();
     return q && q.key === JSON.stringify(this.quoteRequest()) ? q.bill : this.estimate();
@@ -116,6 +119,7 @@ export class Checkout {
     // Refresh the authoritative quote (server prices in API mode) whenever patients, coupon or mode change.
     effect((onCleanup) => {
       const request = this.quoteRequest();
+      this.requote();
       const key = JSON.stringify(request);
       let sub: { unsubscribe(): void } | undefined;
       const timer = setTimeout(() => {
@@ -208,9 +212,22 @@ export class Checkout {
         bill,
         payment: { method: this.payment(), paid: this.payment() !== 'cash' },
       })
-      .subscribe((b) => {
-        this.cart.clear();
-        this.router.navigate(['/booking', b.id, 'confirmed'], { replaceUrl: true });
+      .subscribe({
+        next: (b) => {
+          this.cart.clear();
+          this.router.navigate(['/booking', b.id, 'confirmed'], { replaceUrl: true });
+        },
+        error: (e: ApiFailure) => {
+          this.placing.set(false);
+          this.toast.show(e.message, 'error', undefined, 7000);
+          if (e.code === 'SLOT_FULL' || e.code === 'SLOT_UNAVAILABLE') {
+            this.slot.set(null);
+            this.step.set(2); // back to the slot picker, which reloads availability
+          } else if (e.code === 'PRICE_CHANGED') {
+            this.quoted.set(null);
+            this.requote.update((n) => n + 1); // show the new total; the customer can pay again
+          }
+        },
       });
   }
 }

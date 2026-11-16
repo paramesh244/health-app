@@ -20,7 +20,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * (Flyway migrations and seed data included). Skipped, not failed, when Docker isn't running.
  * Login codes are fixed to {@value #OTP} so tests can sign in.
  */
-@SpringBootTest(properties = "app.otp.dev-code=" + IntegrationTest.OTP)
+@SpringBootTest(properties = {"app.otp.dev-code=" + IntegrationTest.OTP, "app.dev.auto-assign=false"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Testcontainers(disabledWithoutDocker = true)

@@ -52,7 +52,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BusinessRuleException.class)
     ResponseEntity<ApiError> handleBusinessRule(BusinessRuleException ex, HttpServletRequest req) {
-        return error(ex.getStatus(), ex.getMessage(), req);
+        HttpStatus status = ex.getStatus();
+        return ResponseEntity.status(status)
+            .body(ApiError.of(status.value(), status.getReasonPhrase(), ex.getCode(), ex.getMessage(), req.getRequestURI()));
     }
 
     /** A database constraint caught a conflict the service checks missed (e.g. a race on a unique index). */
@@ -78,7 +80,7 @@ public class GlobalExceptionHandler {
     private static ResponseEntity<ApiError> validationError(Map<String, String> fields, HttpServletRequest req) {
         HttpStatus status = HttpStatus.BAD_REQUEST;
         return ResponseEntity.status(status).body(new ApiError(
-            Instant.now(), status.value(), status.getReasonPhrase(), "Validation failed", req.getRequestURI(), fields));
+            Instant.now(), status.value(), status.getReasonPhrase(), null, "Validation failed", req.getRequestURI(), fields));
     }
 
     private static ResponseEntity<ApiError> error(HttpStatus status, String message, HttpServletRequest req) {

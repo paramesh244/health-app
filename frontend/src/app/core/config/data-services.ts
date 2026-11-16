@@ -3,12 +3,14 @@ import { EnvironmentProviders, inject, makeEnvironmentProviders, provideAppIniti
 import { environment } from '../../../environments/environment';
 import { AddressService } from '../services/address.service';
 import { AuthService } from '../services/auth.service';
+import { BookingService } from '../services/booking.service';
 import { CatalogService } from '../services/catalog.service';
 import { CouponService } from '../services/coupon.service';
 import { FamilyService } from '../services/family.service';
 import { authInterceptor } from '../services/http/auth.interceptor';
 import { HttpAddressService } from '../services/http/http-address.service';
 import { HttpAuthService } from '../services/http/http-auth.service';
+import { HttpBookingService } from '../services/http/http-booking.service';
 import { HttpCatalogService } from '../services/http/http-catalog.service';
 import { HttpCouponService } from '../services/http/http-coupon.service';
 import { HttpFamilyService } from '../services/http/http-family.service';
@@ -18,6 +20,7 @@ import { HttpSlotService } from '../services/http/http-slot.service';
 import { LocationService } from '../services/location.service';
 import { MockAddressService } from '../services/mock/mock-address.service';
 import { MockAuthService } from '../services/mock/mock-auth.service';
+import { MockBookingService } from '../services/mock/mock-booking.service';
 import { MockCatalogService } from '../services/mock/mock-catalog.service';
 import { MockCouponService } from '../services/mock/mock-coupon.service';
 import { MockFamilyService } from '../services/mock/mock-family.service';
@@ -45,12 +48,13 @@ export function provideDataServices(): EnvironmentProviders {
     { provide: AddressService, useClass: mock ? MockAddressService : HttpAddressService },
     { provide: SlotService, useClass: mock ? MockSlotService : HttpSlotService },
     { provide: PricingService, useClass: mock ? MockPricingService : HttpPricingService },
+    { provide: BookingService, useClass: mock ? MockBookingService : HttpBookingService },
     // Data the UI reads synchronously is loaded before the first render.
     provideAppInitializer(() => {
       const [catalog, location, coupons] = [inject(CatalogService), inject(LocationService), inject(CouponService)];
-      const [auth, family, addresses] = [inject(AuthService), inject(FamilyService), inject(AddressService)];
+      const [auth, family, addresses, bookings] = [inject(AuthService), inject(FamilyService), inject(AddressService), inject(BookingService)];
       const reference = Promise.all([catalog.load(), location.load(), coupons.load()]);
-      const account = auth.load().then(() => Promise.all([family.load(), addresses.load()]));
+      const account = auth.load().then(() => Promise.all([family.load(), addresses.load(), bookings.load()]));
       return Promise.all([reference, account]).then(
         () => undefined,
         (err: unknown) => console.error(`[api] Could not load data from ${environment.apiUrl}. Is the backend running?`, err),

@@ -31,6 +31,11 @@ public class AddressService {
         return addresses.findByUserIdOrderByCreatedAt(userId).stream().map(AddressDto::from).toList();
     }
 
+    @Transactional(readOnly = true)
+    public java.util.Optional<AddressDto> findOwned(UUID userId, UUID id) {
+        return addresses.findById(id).filter(a -> a.getUserId().equals(userId)).map(AddressDto::from);
+    }
+
     /** Creates or updates; the pincode must be serviceable and decides the city. */
     @Transactional
     public Saved<AddressDto> upsert(UUID userId, UUID id, AddressRequest req) {
