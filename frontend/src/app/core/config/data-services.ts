@@ -13,6 +13,8 @@ import { HttpCatalogService } from '../services/http/http-catalog.service';
 import { HttpCouponService } from '../services/http/http-coupon.service';
 import { HttpFamilyService } from '../services/http/http-family.service';
 import { HttpLocationService } from '../services/http/http-location.service';
+import { HttpPricingService } from '../services/http/http-pricing.service';
+import { HttpSlotService } from '../services/http/http-slot.service';
 import { LocationService } from '../services/location.service';
 import { MockAddressService } from '../services/mock/mock-address.service';
 import { MockAuthService } from '../services/mock/mock-auth.service';
@@ -20,6 +22,10 @@ import { MockCatalogService } from '../services/mock/mock-catalog.service';
 import { MockCouponService } from '../services/mock/mock-coupon.service';
 import { MockFamilyService } from '../services/mock/mock-family.service';
 import { MockLocationService } from '../services/mock/mock-location.service';
+import { MockPricingService } from '../services/mock/mock-pricing.service';
+import { MockSlotService } from '../services/mock/mock-slot.service';
+import { PricingService } from '../services/pricing.service';
+import { SlotService } from '../services/slot.service';
 
 /**
  * Chooses mock or API-backed data services from IS_MOCK in .env:
@@ -37,6 +43,8 @@ export function provideDataServices(): EnvironmentProviders {
     { provide: AuthService, useClass: mock ? MockAuthService : HttpAuthService },
     { provide: FamilyService, useClass: mock ? MockFamilyService : HttpFamilyService },
     { provide: AddressService, useClass: mock ? MockAddressService : HttpAddressService },
+    { provide: SlotService, useClass: mock ? MockSlotService : HttpSlotService },
+    { provide: PricingService, useClass: mock ? MockPricingService : HttpPricingService },
     // Data the UI reads synchronously is loaded before the first render.
     provideAppInitializer(() => {
       const [catalog, location, coupons] = [inject(CatalogService), inject(LocationService), inject(CouponService)];

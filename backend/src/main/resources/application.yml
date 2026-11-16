@@ -35,6 +35,15 @@ app:
     # DEV ONLY: when set, every login code is this value and it is returned by POST /api/auth/otp.
     # Never set it in production.
     dev-code: ${OTP_DEV_CODE:}
+  slots:
+    zone: Asia/Kolkata           # slot times are local to this zone, wherever the server runs
+    min-lead: 60m                # earliest bookable start = now + min-lead
+    max-days: 14
+    express-capacity: 4          # same-day express home visits per day
+    express-hours: 6-20          # express is offered while the local hour is in [6, 20)
+  pricing:
+    free-collection-threshold: 999
+    collection-fee: 99
 
 management:
   endpoints:

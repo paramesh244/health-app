@@ -56,7 +56,11 @@ import { Logo } from '../shared/components/logo';
           @if (auth.user(); as user) {
             <div class="acct">
               <button type="button" class="avatar" (click)="menu.set(!menu())" [attr.aria-expanded]="menu()" aria-haspopup="menu" aria-label="Account menu">
-                {{ user.name.charAt(0) }}
+                @if (user.name.trim()) {
+                  {{ user.name.trim().charAt(0) }}
+                } @else {
+                  <app-icon name="user" [size]="18" />
+                }
               </button>
               @if (menu()) {
                 <div class="menu" role="menu">

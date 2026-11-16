@@ -3,12 +3,13 @@ import { CatalogItem } from '../models/catalog.model';
 import { CatalogService } from './catalog.service';
 import { ToastService } from './toast.service';
 import { persistedSignal } from './persisted-signal';
-import { computeBill } from '../utils/pricing';
+import { PricingService } from './pricing.service';
 
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly catalog = inject(CatalogService);
   private readonly toast = inject(ToastService);
+  private readonly pricing = inject(PricingService);
 
   private readonly ids = persistedSignal<string[]>('cart', []);
   readonly couponCode = persistedSignal<string | null>('coupon', null);
@@ -24,7 +25,7 @@ export class CartService {
 
   /** Single-patient estimate shown in the cart (checkout multiplies per patient). */
   readonly bill = computed(() =>
-    computeBill(this.items().map((i) => ({ price: i.price, mrp: i.mrp, qty: 1 })), this.couponCode(), 'home'),
+    this.pricing.estimate(this.items().map((i) => ({ price: i.price, mrp: i.mrp, qty: 1 })), this.couponCode(), 'home'),
   );
 
   has(id: string): boolean {

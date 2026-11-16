@@ -5,7 +5,8 @@ import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { CatalogService } from '../../core/services/catalog.service';
 import { CouponService } from '../../core/services/coupon.service';
-import { FREE_COLLECTION_THRESHOLD, evaluateCoupon } from '../../core/utils/pricing';
+import { PricingService } from '../../core/services/pricing.service';
+import { FREE_COLLECTION_THRESHOLD } from '../../core/utils/pricing';
 import { AddToCart } from '../../shared/components/add-to-cart';
 import { EmptyState } from '../../shared/components/empty-state';
 import { Icon } from '../../shared/components/icon';
@@ -34,6 +35,7 @@ export class Cart {
   private readonly router = inject(Router);
 
   protected readonly coupons = inject(CouponService).coupons;
+  private readonly pricing = inject(PricingService);
   protected readonly threshold = FREE_COLLECTION_THRESHOLD;
   protected readonly couponInput = signal(this.cart.couponCode() ?? '');
   protected readonly couponError = signal('');
@@ -47,7 +49,7 @@ export class Cart {
   protected readonly toFree = computed(() => Math.max(0, this.threshold - this.cart.bill().price));
 
   protected apply(code: string): void {
-    const result = evaluateCoupon(code, this.cart.bill().price);
+    const result = this.pricing.evaluateCoupon(code, this.cart.bill().price);
     if (result.ok) {
       this.cart.applyCoupon(code);
       this.couponInput.set(code.toUpperCase());

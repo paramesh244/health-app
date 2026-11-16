@@ -24,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Stateless JWT security:
- *   public  – health/info, Swagger, /api/auth/**, read-only catalog, locations and coupons
+ *   public  – health/info, Swagger, /api/auth/**, read-only catalog, locations, coupons and slots, POST /api/quote
  *   ADMIN/OPS – /api/admin/**
  *   signed in – everything else under /api/** (e.g. /api/me/**)
  * Errors are returned in the same ApiError JSON shape as the rest of the API.
@@ -49,7 +49,8 @@ public class SecurityConfig {
                 .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                 .requestMatchers("/api/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/catalog/**", "/api/cities", "/api/centres", "/api/serviceability", "/api/coupons").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/catalog/**", "/api/cities", "/api/centres", "/api/serviceability", "/api/coupons", "/api/slots").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/quote").permitAll()
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OPS")
                 .requestMatchers("/api/**").authenticated()
                 .anyRequest().denyAll())

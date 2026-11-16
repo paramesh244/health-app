@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { CollectionMode, PaymentMethod, Slot } from '../../core/models/booking.model';
 import { Address, Patient } from '../../core/models/user.model';
@@ -7,9 +7,10 @@ import { BookingService } from '../../core/services/booking.service';
 import { CartService } from '../../core/services/cart.service';
 import { FamilyService } from '../../core/services/family.service';
 import { LocationService } from '../../core/services/location.service';
+import { PricingService, QuoteRequest } from '../../core/services/pricing.service';
 import { ToastService } from '../../core/services/toast.service';
 import { UiService } from '../../core/services/ui.service';
-import { computeBill } from '../../core/utils/pricing';
+import { Bill } from '../../core/utils/pricing';
 import { AddressForm } from '../../shared/components/address-form';
 import { EmptyState } from '../../shared/components/empty-state';
 import { Icon } from '../../shared/components/icon';
@@ -36,6 +37,7 @@ export class Checkout {
   private readonly bookings = inject(BookingService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly pricing = inject(PricingService);
 
   protected readonly steps = STEPS;
   protected readonly step = signal(0);
@@ -70,13 +72,24 @@ export class Checkout {
   protected readonly lines = computed(() =>
     this.cart.items().map((i) => ({ item: i, patientIds: (this.assign()[i.id] ?? []).filter((id) => this.selected().includes(id)) })),
   );
-  protected readonly bill = computed(() =>
-    computeBill(
+  private readonly quoteRequest = computed<QuoteRequest>(() => ({
+    lines: this.lines().map((l) => ({ itemId: l.item.id, qty: l.patientIds.length })),
+    couponCode: this.cart.couponCode(),
+    mode: this.mode(),
+  }));
+  /** Instant local estimate, shown until the authoritative quote for the same inputs arrives. */
+  private readonly estimate = computed(() =>
+    this.pricing.estimate(
       this.lines().map((l) => ({ price: l.item.price, mrp: l.item.mrp, qty: l.patientIds.length })),
       this.cart.couponCode(),
       this.mode(),
     ),
   );
+  private readonly quoted = signal<{ key: string; bill: Bill } | null>(null);
+  protected readonly bill = computed(() => {
+    const q = this.quoted();
+    return q && q.key === JSON.stringify(this.quoteRequest()) ? q.bill : this.estimate();
+  });
   protected readonly maxFasting = computed(() =>
     Math.max(0, ...this.lines().filter((l) => l.patientIds.length).map((l) => l.item.fastingHours)),
   );
@@ -98,6 +111,25 @@ export class Checkout {
     if (this.canContinue()) return '';
     return ['Assign every test to at least one patient', this.mode() === 'home' ? 'Choose a collection address' : 'Choose a centre', 'Pick a time slot', ''][this.step()];
   });
+
+  constructor() {
+    // Refresh the authoritative quote (server prices in API mode) whenever patients, coupon or mode change.
+    effect((onCleanup) => {
+      const request = this.quoteRequest();
+      const key = JSON.stringify(request);
+      let sub: { unsubscribe(): void } | undefined;
+      const timer = setTimeout(() => {
+        sub = this.pricing.quote(request).subscribe({
+          next: (bill) => this.quoted.set({ key, bill }),
+          error: (e: Error) => console.warn('[quote] using local estimate:', e.message),
+        });
+      }, 250);
+      onCleanup(() => {
+        clearTimeout(timer);
+        sub?.unsubscribe();
+      });
+    });
+  }
 
   protected togglePatient(id: string): void {
     const on = this.selected().includes(id);
