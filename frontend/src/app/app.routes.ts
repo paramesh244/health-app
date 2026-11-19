@@ -33,5 +33,9 @@ export const routes: Routes = [
   { path: 'contact', title: 'Contact', data: { page: 'contact' }, loadComponent: () => import('./features/static-page/static-page').then((m) => m.StaticPage) },
   { path: 'privacy', title: 'Privacy policy', data: { page: 'privacy' }, loadComponent: () => import('./features/static-page/static-page').then((m) => m.StaticPage) },
   { path: 'terms', title: 'Terms of service', data: { page: 'terms' }, loadComponent: () => import('./features/static-page/static-page').then((m) => m.StaticPage) },
+  // Staff area (lazy; customers never download it): login, admin console, eMedic app.
+  { path: 'staff', loadChildren: () => import('./staff/staff.routes').then((m) => m.STAFF_ROUTES) },
+  { path: 'admin', loadChildren: () => import('./staff/staff.routes').then((m) => m.ADMIN_ROUTES) },
+  { path: 'emedic', loadChildren: () => import('./staff/staff.routes').then((m) => m.EMEDIC_ROUTES) },
   { path: '**', title: 'Page not found', loadComponent: () => import('./features/not-found/not-found').then((m) => m.NotFound) },
 ];

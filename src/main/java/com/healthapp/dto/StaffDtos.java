@@ -11,8 +11,8 @@ public final class StaffDtos {
 
     private StaffDtos() {}
 
-    public static final String USERNAME = "[A-Za-z0-9._-]{3,40}";
-    public static final String USERNAME_MESSAGE = "3–40 letters, digits, dots, dashes or underscores";
+    public static final String USERNAME = "[A-Za-z0-9._@+-]{3,100}";
+    public static final String USERNAME_MESSAGE = "3–100 letters, digits or . _ - @ + (an email address works)";
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record StaffDto(String id, String username, String name, String role, String emedicId, boolean active,

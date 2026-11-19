@@ -48,6 +48,21 @@ The brand reaches the logo monogram, page titles, footer, FAQs, reports and What
 - A seeded account has 3 bookings (upcoming, processing, completed) and 2 reports. New bookings get an eMedic assigned ~8 s after placing.
 - Reset demo state: clear site data / `localStorage` keys prefixed `vl:`.
 
+## Staff area (admin console + eMedic app)
+
+Lazy-loaded, so customers never download it; it has its own frame (no shop header/footer) and its own session.
+
+| URL | Who | What |
+|---|---|---|
+| `/staff/login` | all staff | Username + password sign-in. A temporary password must be changed first (`/staff/password`). |
+| `/admin` | `ADMIN`, `SUPER_ADMIN` | Dashboard, bookings (search, assign eMedic, advance, cancel, mark paid, upload reports), eMedics, customers, coupons, slots. |
+| `/admin/catalog`, `/admin/locations`, `/admin/admins`, `/admin/audit` | `SUPER_ADMIN` only | Tests & packages, cities & centres, admin accounts, audit log. |
+| `/emedic` | `EMEDIC` | Phone-first job list → job (call, directions, "on my way", "sample collected", upload report PDF). |
+
+The first super admin comes from `SUPER_ADMIN_USERNAME` / `SUPER_ADMIN_PASSWORD` in the backend `.env`.
+With `IS_MOCK=true` these URLs show a "needs the backend" page (there is no mock staff data).
+Code: `src/app/staff/` (`data/` session, interceptor, API client, guards · `ui/` shared staff UI · `auth/`, `admin/`, `emedic/` pages).
+
 ## Structure
 
 ```
@@ -61,6 +76,7 @@ src/
     features/        home, catalog, search, cart, auth, checkout, booking-confirmed,
                      account (bookings, tracking, reports, family, addresses, profile),
                      centres, faqs, static pages, 404
+    staff/           admin console + eMedic app (lazy; API mode only)
 ```
 
 Services in `core/services` return Observables with simulated latency, so they can be swapped for real HTTP calls without changing components.

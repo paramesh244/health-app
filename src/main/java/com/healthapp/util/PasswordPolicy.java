@@ -29,4 +29,12 @@ public final class PasswordPolicy {
     public static String normalizeUsername(String username) {
         return username == null ? "" : username.trim().toLowerCase(Locale.ROOT);
     }
+
+    /** Same rule as the database check (V13): 3–100 of a–z 0–9 . _ - @ +, so an email address works. */
+    public static void checkUsername(String normalized) {
+        if (normalized == null || !normalized.matches("[a-z0-9._@+-]{3,100}")) {
+            throw BusinessRuleException.unprocessable(
+                    "The username must be 3–100 letters, digits or . _ - @ + (an email address works).");
+        }
+    }
 }

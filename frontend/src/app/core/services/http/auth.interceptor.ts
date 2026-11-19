@@ -5,17 +5,18 @@ import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../auth.service';
 import { API_URL } from './api';
 import { HttpAuthService } from './http-auth.service';
+import { STAFF_CALL } from '../../../staff/data/staff-session';
 
 /** Login/refresh calls never carry (or refresh) a token. */
 const isAuthCall = (url: string) => /\/auth\/(otp|verify|refresh|logout)$/.test(url);
 
 /**
- * API mode only. Adds `Authorization: Bearer <access token>` to backend calls. On a 401 it refreshes the
+ * API mode only; staff calls (STAFF_CALL) are left to staffInterceptor. Adds `Authorization: Bearer <access token>` to backend calls. On a 401 it refreshes the
  * tokens once and retries; if that fails the session is ended, the call is retried without a token
  * (fine for public endpoints), and a protected call sends the user to /login.
  */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!req.url.startsWith(API_URL) || isAuthCall(req.url)) return next(req);
+  if (!req.url.startsWith(API_URL) || isAuthCall(req.url) || req.context.get(STAFF_CALL)) return next(req);
   const auth = inject(AuthService) as HttpAuthService;
   const router = inject(Router);
 

@@ -14,6 +14,11 @@ import { ToastHost } from './shared/components/toast-host';
 
 /** Routes where the floating mobile cart bar would clash with the page's own CTA. */
 const NO_STICKY_CART = /^\/(cart|checkout|booking|login|tests\/|packages\/)/;
+/** The staff area (admin console, eMedic app, staff login) has its own frame: no shop header, footer or overlays. */
+const STAFF_AREA = /^\/(admin|emedic|staff)(\/|\?|$)/;
+
+/** The path at startup (before the first NavigationEnd), so a deep link to /admin never flashes the shop header. */
+const currentPath = () => (typeof window === 'undefined' ? '/' : window.location.pathname);
 
 @Component({
   selector: 'app-root',
@@ -21,17 +26,21 @@ const NO_STICKY_CART = /^\/(cart|checkout|booking|login|tests\/|packages\/)/;
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip" href="#main">Skip to content</a>
-    <app-header />
-    <main id="main">
+    @if (staffArea()) {
       <router-outlet />
-    </main>
-    <app-footer />
-    @if (showStickyCart()) {
-      <app-sticky-cart />
+    } @else {
+      <app-header />
+      <main id="main">
+        <router-outlet />
+      </main>
+      <app-footer />
+      @if (showStickyCart()) {
+        <app-sticky-cart />
+      }
+      <app-mobile-nav />
+      <app-search-overlay />
+      <app-location-picker />
     }
-    <app-mobile-nav />
-    <app-search-overlay />
-    <app-location-picker />
     <app-toast-host />
   `,
   styles: `
@@ -46,15 +55,16 @@ export class App {
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map((e) => e.urlAfterRedirects),
     ),
-    { initialValue: '/' },
+    { initialValue: currentPath() },
   );
   protected readonly showStickyCart = computed(() => !NO_STICKY_CART.test(this.url()));
+  protected readonly staffArea = computed(() => STAFF_AREA.test(this.url()));
 
   constructor() {
     const location = inject(LocationService);
     const ui = inject(UiService);
     afterNextRender(() => {
-      if (!location.hasChosen()) setTimeout(() => ui.openLocation(), 1400);
+      if (!location.hasChosen() && !STAFF_AREA.test(currentPath())) setTimeout(() => ui.openLocation(), 1400);
     });
   }
 }

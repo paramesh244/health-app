@@ -8,6 +8,7 @@ import { CatalogService } from '../services/catalog.service';
 import { CouponService } from '../services/coupon.service';
 import { FamilyService } from '../services/family.service';
 import { authInterceptor } from '../services/http/auth.interceptor';
+import { staffInterceptor } from '../../staff/data/staff-session';
 import { HttpAddressService } from '../services/http/http-address.service';
 import { HttpAuthService } from '../services/http/http-auth.service';
 import { HttpBookingService } from '../services/http/http-booking.service';
@@ -42,7 +43,7 @@ import { SlotService } from '../services/slot.service';
 export function provideDataServices(): EnvironmentProviders {
   const mock = environment.isMock;
   return makeEnvironmentProviders([
-    provideHttpClient(withFetch(), withInterceptors(mock ? [] : [authInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors(mock ? [] : [authInterceptor, staffInterceptor])),
     { provide: CatalogService, useClass: mock ? MockCatalogService : HttpCatalogService },
     { provide: LocationService, useClass: mock ? MockLocationService : HttpLocationService },
     { provide: CouponService, useClass: mock ? MockCouponService : HttpCouponService },

@@ -41,6 +41,18 @@ class StaffAuthApiTest extends IntegrationTest {
     }
 
     @Test
+    void anEmailAddressWorksAsAUsername() throws Exception {
+        String email = newUsername("mail") + "@Example.com";
+        createAdmin(email, "ADMIN", "Temp-pass-001")
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.username").value(email.toLowerCase()));
+        firstLogin(email.toUpperCase(), "Temp-pass-001");
+        staffLogin(email, STAFF_PASSWORD).andExpect(status().isOk());
+
+        createAdmin("not an email!", "ADMIN", "Temp-pass-001").andExpect(status().isBadRequest());
+    }
+
+    @Test
     void wrongPasswordsGiveOneMessageAndLockTheAccount() throws Exception {
         String username = newUsername("locky");
         createAdmin(username, "ADMIN", "Temp-pass-001").andExpect(status().isCreated());

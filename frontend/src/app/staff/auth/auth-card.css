@@ -1,0 +1,19 @@
+.st-auth { min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px;
+  background: radial-gradient(1200px 600px at 10% -10%, rgb(var(--brand-rgb) / .35), transparent 60%),
+              radial-gradient(900px 500px at 110% 110%, rgb(var(--accent-rgb) / .22), transparent 60%), var(--ink); }
+.st-auth-card { width: min(420px, 100%); background: var(--surface); border-radius: var(--r-xl); padding: clamp(24px, 4vw, 36px); box-shadow: var(--sh-3); }
+.st-auth-card .brand { display: flex; justify-content: space-between; align-items: center; margin-bottom: 26px; }
+.st-auth-card .tag { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--brand-600);
+  background: var(--brand-50); padding: 4px 10px; border-radius: var(--r-pill); }
+.st-auth-card h1 { font-family: var(--font-display); font-weight: 500; font-size: 1.9rem; color: var(--ink); line-height: 1.1; }
+.st-auth-card .lead { color: var(--muted); font-size: var(--fs-sm); margin: 6px 0 22px; }
+.st-auth-card .field + .field { margin-top: 14px; }
+.st-auth-card .pw { position: relative; }
+.st-auth-card .pw .input { padding-right: 64px; }
+.st-auth-card .pw button { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: var(--fs-xs); font-weight: 700; color: var(--brand-600); padding: 6px 8px; }
+.st-auth-card .submit { margin-top: 22px; }
+.st-auth-card .foot { margin-top: 18px; font-size: var(--fs-xs); color: var(--muted); text-align: center; }
+.st-auth-card .rules { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 6px; font-size: var(--fs-xs); color: var(--muted); }
+.st-auth-card .rules li { display: flex; gap: 8px; align-items: center; }
+.st-auth-card .rules li.ok { color: var(--success); }
+.st-auth-card .rules i { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; font-style: normal; font-size: 10px; }

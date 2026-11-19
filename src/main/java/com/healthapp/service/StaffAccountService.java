@@ -114,6 +114,7 @@ public class StaffAccountService {
     @Transactional
     public StaffAccount create(String username, String name, String role, UUID emedicId, String password, boolean temporary) {
         String u = PasswordPolicy.normalizeUsername(username);
+        PasswordPolicy.checkUsername(u);
         if (accounts.existsByUsername(u)) throw BusinessRuleException.conflict("USERNAME_TAKEN", "The username " + u + " is taken.");
         PasswordPolicy.check(password, u);
         return accounts.save(StaffAccount.create(u, encoder.encode(password), name.trim(), role, emedicId, temporary, clock.instant()));
