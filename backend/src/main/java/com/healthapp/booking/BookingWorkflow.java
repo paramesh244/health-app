@@ -3,27 +3,39 @@ package com.healthapp.booking;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
+import com.healthapp.common.BusinessRuleException;
 import com.healthapp.config.AppProperties;
+import com.healthapp.report.ReportDtos.PublishedReport;
+import com.healthapp.report.ReportDtos.ReportSubject;
+import com.healthapp.report.ReportDtos.ReportUpload;
+import com.healthapp.report.ReportService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Status changes after booking: booked → assigned → en-route → collected → processing → report-ready.
- * Used by the dev auto-assign job now, and by the ops/admin APIs in Phase 7.
+ * Used by the lab-team admin APIs and the dev jobs. report-ready is never set directly: it follows
+ * from publishing a report for every person in the booking.
  */
 @Service
 class BookingWorkflow {
 
     static final List<String> FLOW = List.of("booked", "assigned", "en-route", "collected", "processing", "report-ready");
+    static final String PROCESSING = "processing";
+    static final String REPORT_READY = "report-ready";
 
     private final BookingRepository bookings;
     private final EmedicRepository emedics;
+    private final ReportService reports;
     private final Duration autoAssignDelay;
 
-    BookingWorkflow(BookingRepository bookings, EmedicRepository emedics, AppProperties props) {
+    BookingWorkflow(BookingRepository bookings, EmedicRepository emedics, ReportService reports, AppProperties props) {
         this.bookings = bookings;
         this.emedics = emedics;
+        this.reports = reports;
         this.autoAssignDelay = props.dev().autoAssignDelay();
     }
 
@@ -44,6 +56,58 @@ class BookingWorkflow {
         b.setStatus("assigned");
         b.setEmedic(emedic);
         b.addEvent("assigned", emedic != null ? emedic.getName() + " will collect your sample" : "The centre has your booking", actor, now);
+    }
+
+    /** One step along the flow, from assigned up to processing (report-ready comes from {@link #publishReport}). */
+    void advance(Booking b, String actor, Instant now) {
+        int i = FLOW.indexOf(b.getStatus());
+        if (i < FLOW.indexOf("assigned") || i >= FLOW.indexOf(PROCESSING)) {
+            throw BusinessRuleException.conflict("BOOKING_LOCKED", "A " + b.getStatus() + " booking can't be moved forward.");
+        }
+        String next = FLOW.get(i + 1);
+        b.setStatus(next);
+        b.addEvent(next, noteFor(next, b), actor, now);
+    }
+
+    /** Reports can be uploaded once the sample is collected (and corrected after the booking is report-ready). */
+    static final Set<String> UPLOADABLE = Set.of("collected", PROCESSING, REPORT_READY);
+
+    /**
+     * Publishes one person's report (their PDF, plus result values if given). When everyone in the booking has a
+     * published report, the booking becomes report-ready. The default title lists the tests booked for that person.
+     */
+    PublishedReport publishReport(Booking b, UUID patientId, ReportUpload upload, String actor, Instant now) {
+        if (!UPLOADABLE.contains(b.getStatus())) {
+            throw BusinessRuleException.conflict("SAMPLE_NOT_COLLECTED", "Reports can be uploaded once the sample is collected.");
+        }
+        BookingPatient person = b.getPatients().stream().filter(p -> p.getPatientId().equals(patientId)).findFirst()
+            .orElseThrow(() -> BusinessRuleException.unprocessable("That person is not part of booking " + b.getCode() + "."));
+        String title = String.join(" + ", b.getLines().stream().filter(l -> l.getPatientIds().contains(patientId)).map(BookingLine::getName).toList());
+        Instant collectedAt = b.getEvents().stream().filter(e -> "collected".equals(e.getStatus())).map(BookingEvent::getAt)
+            .reduce((first, second) -> second).orElse(now);
+
+        PublishedReport published = reports.publish(
+            new ReportSubject(b.getId(), b.getCode(), b.getUserId(), patientId, person.getName(), person.getAge(), person.getGender()),
+            title.isBlank() ? "Lab report" : title, collectedAt, upload);
+
+        int people = b.getPatients().size();
+        if (!REPORT_READY.equals(b.getStatus()) && reports.publishedCount(b.getId()) >= people) {
+            b.setStatus(REPORT_READY);
+            b.addEvent(REPORT_READY, people == 1 ? "Your report is ready" : "All " + people + " reports are ready", actor, now);
+        }
+        return published;
+    }
+
+    private static String noteFor(String status, Booking b) {
+        boolean home = "home".equals(b.getMode());
+        String centre = b.getCentre() != null ? b.getCentre().name() : "the centre";
+        return switch (status) {
+            case "en-route" -> home ? (b.getEmedic() != null ? b.getEmedic().getName() + " is on the way" : "Your eMedic is on the way")
+                : "Checked in at " + centre;
+            case "collected" -> home ? "Sample collected" : "Sample collected at " + centre;
+            case PROCESSING -> "Sample received at lab";
+            default -> null;
+        };
     }
 
     /** Prefers eMedics working in the booking's city; spreads bookings across them deterministically. */

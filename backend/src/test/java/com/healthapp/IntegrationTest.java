@@ -20,13 +20,17 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * (Flyway migrations and seed data included). Skipped, not failed, when Docker isn't running.
  * Login codes are fixed to {@value #OTP} so tests can sign in.
  */
-@SpringBootTest(properties = {"app.otp.dev-code=" + IntegrationTest.OTP, "app.dev.auto-assign=false"})
+@SpringBootTest(properties = {"app.otp.dev-code=" + IntegrationTest.OTP, "app.dev.auto-assign=false",
+    "app.admin.phones=" + IntegrationTest.ADMIN_PHONE, "app.reports.storage-dir=target/test-reports"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Testcontainers(disabledWithoutDocker = true)
 public abstract class IntegrationTest {
 
     protected static final String OTP = "123456";
+    /** Becomes ADMIN on sign-in (app.admin.phones). Test phones from {@link #newPhone()} start with 9, so never clash. */
+    protected static final String ADMIN_PHONE = "8000000001";
+    private static String adminBearer;
     private static final AtomicInteger PHONES = new AtomicInteger();
 
     @Autowired
@@ -51,6 +55,12 @@ public abstract class IntegrationTest {
     /** "Bearer <accessToken>" for a newly signed-in user. */
     protected String bearer() throws Exception {
         return "Bearer " + JsonPath.read(signIn(newPhone()), "$.accessToken");
+    }
+
+    /** "Bearer <accessToken>" for the admin; signed in once per run (the OTP resend cooldown forbids repeats). */
+    protected synchronized String adminBearer() throws Exception {
+        if (adminBearer == null) adminBearer = "Bearer " + JsonPath.read(signIn(ADMIN_PHONE), "$.accessToken");
+        return adminBearer;
     }
 
     protected static String json(String key, String value) {

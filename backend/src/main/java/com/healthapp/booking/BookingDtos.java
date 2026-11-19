@@ -39,9 +39,11 @@ public final class BookingDtos {
         PaymentDto payment,
         List<EventDto> timeline,
         EmedicDto emedic,
-        String cancelReason) {
+        String cancelReason,
+        List<String> reportIds) {
 
-        static BookingDto from(Booking b) {
+        /** {@code reportIds}: codes of the booking's published reports (left out when there are none). */
+        static BookingDto from(Booking b, List<String> reportIds) {
             String slotId = b.getSlotDate() + "_" + b.getSlotKey();
             boolean express = "express".equals(b.getSlotKey());
             SlotDto slot = new SlotDto(slotId, b.getSlotDate().toString(), HH_MM.format(b.getSlotStart()), HH_MM.format(b.getSlotEnd()),
@@ -66,7 +68,8 @@ public final class BookingDtos {
                 new PaymentDto(b.getPaymentMethod(), b.isPaid()),
                 b.getEvents().stream().map(ev -> new EventDto(ev.getStatus(), ev.getAt().toString(), ev.getNote())).toList(),
                 e == null ? null : new EmedicDto(e.getName(), e.getPhone(), e.getRating(), e.getCollections()),
-                b.getCancelReason());
+                b.getCancelReason(),
+                reportIds == null || reportIds.isEmpty() ? null : List.copyOf(reportIds));
         }
     }
 

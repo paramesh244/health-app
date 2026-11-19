@@ -6,7 +6,11 @@
     <a routerLink="/account/reports" class="back"><app-icon name="arrow-left" [size]="16" /> All reports</a>
     <div class="acts">
       <a class="btn btn--soft btn--sm" [href]="shareUrl(r)" target="_blank" rel="noopener"><app-icon name="whatsapp" [size]="16" /> Share</a>
-      <button type="button" class="btn btn--sm" (click)="print()"><app-icon name="download" [size]="16" /> Download PDF</button>
+      @if (r.document) {
+        <button type="button" class="btn btn--sm" (click)="download(r)"><app-icon name="download" [size]="16" /> Download PDF</button>
+      } @else {
+        <button type="button" class="btn btn--sm" (click)="print()"><app-icon name="download" [size]="16" /> Download PDF</button>
+      }
     </div>
   </div>
 
@@ -27,61 +31,94 @@
       </dl>
     </header>
 
-    <section class="summary" [class.ok]="!flagged().length">
-      <div class="sum-score">
-        <b>{{ total() - flagged().length }}<small>/{{ total() }}</small></b>
-        <span>parameters in range</span>
-      </div>
-      <div class="sum-text">
-        @if (flagged().length) {
-          <h3>{{ flagged().length }} {{ flagged().length === 1 ? 'value needs' : 'values need' }} attention</h3>
-          <div class="flags">
-            @for (p of flagged(); track p.name) {
-              <span class="fchip" [class]="'fchip ' + flag(p)">{{ p.name }} <b>{{ flag(p) === 'high' ? '↑' : '↓' }} {{ p.value }}</b></span>
-            }
-          </div>
-          <p class="muted xs">Share this report with your doctor. A free physician consult is included with your booking.</p>
-        } @else {
-          <h3>Everything looks within range</h3>
-          <p class="muted small">Keep up the good habits and re-test annually.</p>
-        }
-      </div>
-    </section>
-
-    @for (s of r.sections; track s.name) {
-      <section class="sec">
-        <h3>{{ s.name }}</h3>
-        <div class="table" role="table">
-          <div class="tr th" role="row">
-            <span role="columnheader">Test</span>
-            <span role="columnheader">Result</span>
-            <span role="columnheader" class="hide-sm">Range</span>
-            <span role="columnheader">Reference</span>
-          </div>
-          @for (p of s.parameters; track p.name) {
-            <div class="tr" role="row" [class]="'tr ' + flag(p)">
-              <span role="cell" class="pname">{{ p.name }}</span>
-              <span role="cell" class="val">
-                <b>{{ p.value }}</b> <small>{{ p.unit }}</small>
-                @if (flag(p) !== 'normal') { <span class="tag">{{ flag(p) === 'high' ? 'High' : 'Low' }}</span> }
-              </span>
-              <span role="cell" class="hide-sm"><span class="range"><i [style.left.%]="position(p)"></i></span></span>
-              <span role="cell" class="ref">{{ p.low }} – {{ p.high }} <small>{{ p.unit }}</small></span>
-              @if (p.note) {
-                <p class="note" role="cell"><app-icon name="info" [size]="14" /> {{ p.note }}</p>
-              }
-            </div>
-          }
+    @if (r.document; as d) {
+      <section class="doc no-print">
+        <span class="doc-ic"><app-icon name="report" [size]="22" /></span>
+        <div class="doc-info">
+          <b>Official report (PDF)</b>
+          <small>{{ d.name }} · {{ size(d.size) }}</small>
+        </div>
+        <div class="doc-acts">
+          <button type="button" class="btn btn--soft btn--sm" (click)="view(r)">View</button>
+          <button type="button" class="btn btn--sm" (click)="download(r)"><app-icon name="download" [size]="16" /> Download</button>
         </div>
       </section>
     }
 
+    @if (!hasValues()) {
+      @if (r.document) {
+        <div class="pdf-frame">
+          @if (embed().url; as url) {
+            <iframe [src]="url" [title]="r.title + ' report PDF'"></iframe>
+          } @else if (embed().error) {
+            <p class="muted small">Couldn't load the PDF here. Use View or Download above.</p>
+          } @else {
+            <div class="skeleton" style="height: 100%; border-radius: 12px"></div>
+          }
+        </div>
+        <p class="pdf-hint muted xs">On a phone? Tap View or Download to open the report.</p>
+      }
+    } @else {
+      <section class="summary" [class.ok]="!flagged().length">
+        <div class="sum-score">
+          <b>{{ total() - flagged().length }}<small>/{{ total() }}</small></b>
+          <span>parameters in range</span>
+        </div>
+        <div class="sum-text">
+          @if (flagged().length) {
+            <h3>{{ flagged().length }} {{ flagged().length === 1 ? 'value needs' : 'values need' }} attention</h3>
+            <div class="flags">
+              @for (p of flagged(); track p.name) {
+                <span class="fchip" [class]="'fchip ' + flag(p)">{{ p.name }} <b>{{ flag(p) === 'high' ? '↑' : '↓' }} {{ p.value }}</b></span>
+              }
+            </div>
+            <p class="muted xs">Share this report with your doctor. A free physician consult is included with your booking.</p>
+          } @else {
+            <h3>Everything looks within range</h3>
+            <p class="muted small">Keep up the good habits and re-test annually.</p>
+          }
+        </div>
+      </section>
+
+      @for (s of r.sections; track s.name) {
+        <section class="sec">
+          <h3>{{ s.name }}</h3>
+          <div class="table" role="table">
+            <div class="tr th" role="row">
+              <span role="columnheader">Test</span>
+              <span role="columnheader">Result</span>
+              <span role="columnheader" class="hide-sm">Range</span>
+              <span role="columnheader">Reference</span>
+            </div>
+            @for (p of s.parameters; track p.name) {
+              <div class="tr" role="row" [class]="'tr ' + flag(p)">
+                <span role="cell" class="pname">{{ p.name }}</span>
+                <span role="cell" class="val">
+                  <b>{{ p.value }}</b> <small>{{ p.unit }}</small>
+                  @if (flag(p) !== 'normal') { <span class="tag">{{ flag(p) === 'high' ? 'High' : 'Low' }}</span> }
+                </span>
+                <span role="cell" class="hide-sm"><span class="range"><i [style.left.%]="position(p)"></i></span></span>
+                <span role="cell" class="ref">{{ p.low }} – {{ p.high }} <small>{{ p.unit }}</small></span>
+                @if (p.note) {
+                  <p class="note" role="cell"><app-icon name="info" [size]="14" /> {{ p.note }}</p>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+    }
+
     <footer class="sign">
-      <div>
-        <span class="sig">{{ r.doctor.split(',')[0] }}</span>
-        <small>{{ r.doctor }}</small>
-        <small>Electronically verified</small>
-      </div>
+      @if (r.doctor; as doctor) {
+        <div>
+          <span class="sig">{{ doctor.split(',')[0] }}</span>
+          <small>{{ doctor }}</small>
+          <small>Electronically verified</small>
+        </div>
+      } @else {
+        <div><small>Signed by the reporting pathologist — see the PDF</small></div>
+      }
       <p class="xs muted">This report is for clinical reference and must be interpreted by a registered medical practitioner. — {{ brand.name }}</p>
     </footer>
   </article>

@@ -9,7 +9,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /** Typed binding for the {@code app.*} block in application.yml. */
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(Cors cors, Jwt jwt, Otp otp, Slots slots, Pricing pricing, Bookings bookings, Dev dev) {
+public record AppProperties(Cors cors, Jwt jwt, Otp otp, Slots slots, Pricing pricing, Bookings bookings, Reports reports, Admin admin,
+                            Dev dev) {
 
     public record Cors(List<String> allowedOrigins) {}
 
@@ -47,5 +48,16 @@ public record AppProperties(Cors cors, Jwt jwt, Otp otp, Slots slots, Pricing pr
     public record Bookings(Duration changeCutoff) {}
 
     /** Development helpers; all off by default. */
-    public record Dev(boolean autoAssign, Duration autoAssignDelay) {}
+    /** Uploaded report PDFs: where they are kept and the largest accepted file. */
+    public record Reports(java.nio.file.Path storageDir, org.springframework.util.unit.DataSize maxSize) {}
+
+    /** Phones that become ADMIN when they sign in (bootstrap for the first admins). */
+    public record Admin(List<String> phones) {
+        public Admin {
+            phones = phones == null ? List.of() : phones.stream().map(String::trim).filter(p -> !p.isEmpty()).toList();
+        }
+    }
+
+    /** DEV ONLY switches that stand in for the ops team and the lab. */
+    public record Dev(boolean autoAssign, Duration autoAssignDelay, boolean simulateLab, Duration labStep) {}
 }

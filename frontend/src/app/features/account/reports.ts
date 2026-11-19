@@ -37,7 +37,9 @@ import { Icon } from '../../shared/components/icon';
         <a class="rep" [routerLink]="[r.id]">
           <div class="rep-top">
             <span class="ic"><app-icon name="report" [size]="22" /></span>
-            @if (flagged(r.id); as n) {
+            @if (!r.sections.length) {
+              <span class="badge badge--neutral">PDF report</span>
+            } @else if (flagged(r.id); as n) {
               <span class="badge badge--danger">{{ n }} out of range</span>
             } @else {
               <span class="badge badge--success">All normal</span>

@@ -128,7 +128,11 @@ interface BookingRepository extends JpaRepository<Booking, UUID> {
 
     boolean existsByCode(String code);
 
+    Optional<Booking> findByCode(String code);
+
     List<Booking> findByStatusAndCreatedAtBefore(String status, Instant before);
+
+    List<Booking> findByStatusInAndUpdatedAtBefore(java.util.Collection<String> statuses, Instant before);
 }
 
 @Entity

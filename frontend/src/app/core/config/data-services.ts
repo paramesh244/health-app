@@ -16,6 +16,7 @@ import { HttpCouponService } from '../services/http/http-coupon.service';
 import { HttpFamilyService } from '../services/http/http-family.service';
 import { HttpLocationService } from '../services/http/http-location.service';
 import { HttpPricingService } from '../services/http/http-pricing.service';
+import { HttpReportService } from '../services/http/http-report.service';
 import { HttpSlotService } from '../services/http/http-slot.service';
 import { LocationService } from '../services/location.service';
 import { MockAddressService } from '../services/mock/mock-address.service';
@@ -26,8 +27,10 @@ import { MockCouponService } from '../services/mock/mock-coupon.service';
 import { MockFamilyService } from '../services/mock/mock-family.service';
 import { MockLocationService } from '../services/mock/mock-location.service';
 import { MockPricingService } from '../services/mock/mock-pricing.service';
+import { MockReportService } from '../services/mock/mock-report.service';
 import { MockSlotService } from '../services/mock/mock-slot.service';
 import { PricingService } from '../services/pricing.service';
+import { ReportService } from '../services/report.service';
 import { SlotService } from '../services/slot.service';
 
 /**
@@ -49,12 +52,14 @@ export function provideDataServices(): EnvironmentProviders {
     { provide: SlotService, useClass: mock ? MockSlotService : HttpSlotService },
     { provide: PricingService, useClass: mock ? MockPricingService : HttpPricingService },
     { provide: BookingService, useClass: mock ? MockBookingService : HttpBookingService },
+    { provide: ReportService, useClass: mock ? MockReportService : HttpReportService },
     // Data the UI reads synchronously is loaded before the first render.
     provideAppInitializer(() => {
       const [catalog, location, coupons] = [inject(CatalogService), inject(LocationService), inject(CouponService)];
-      const [auth, family, addresses, bookings] = [inject(AuthService), inject(FamilyService), inject(AddressService), inject(BookingService)];
+      const [auth, family, addresses] = [inject(AuthService), inject(FamilyService), inject(AddressService)];
+      const [bookings, reports] = [inject(BookingService), inject(ReportService)];
       const reference = Promise.all([catalog.load(), location.load(), coupons.load()]);
-      const account = auth.load().then(() => Promise.all([family.load(), addresses.load(), bookings.load()]));
+      const account = auth.load().then(() => Promise.all([family.load(), addresses.load(), bookings.load(), reports.load()]));
       return Promise.all([reference, account]).then(
         () => undefined,
         (err: unknown) => console.error(`[api] Could not load data from ${environment.apiUrl}. Is the backend running?`, err),

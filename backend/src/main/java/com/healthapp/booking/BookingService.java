@@ -1,6 +1,5 @@
 package com.healthapp.booking;
 
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -8,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -23,12 +23,14 @@ import com.healthapp.catalog.CatalogService;
 import com.healthapp.common.BusinessRuleException;
 import com.healthapp.common.Inr;
 import com.healthapp.common.NotFoundException;
+import com.healthapp.common.PublicCode;
 import com.healthapp.config.AppProperties;
 import com.healthapp.location.LocationDtos.CentreDto;
 import com.healthapp.location.LocationService;
 import com.healthapp.pricing.PricingDtos.Bill;
 import com.healthapp.pricing.PricingDtos.PricedLine;
 import com.healthapp.pricing.PricingService;
+import com.healthapp.report.ReportService;
 import com.healthapp.slot.SlotService;
 import com.healthapp.slot.SlotService.Reservation;
 import org.springframework.stereotype.Service;
@@ -47,8 +49,6 @@ public class BookingService {
     static final String CANCELLED = "cancelled";
     static final String CUSTOMER = "customer";
     private static final Set<String> CHANGEABLE = Set.of(BOOKED, ASSIGNED);
-    private static final char[] CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789".toCharArray();
-    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final BookingRepository bookings;
     private final SlotService slots;
@@ -57,11 +57,13 @@ public class BookingService {
     private final LocationService locations;
     private final CatalogService catalog;
     private final PricingService pricing;
+    private final ReportService reports;
     private final Duration changeCutoff;
     private final Clock clock;
 
     BookingService(BookingRepository bookings, SlotService slots, PatientService patients, AddressService addresses,
-                   LocationService locations, CatalogService catalog, PricingService pricing, AppProperties props, Clock clock) {
+                   LocationService locations, CatalogService catalog, PricingService pricing, ReportService reports,
+                   AppProperties props, Clock clock) {
         this.bookings = bookings;
         this.slots = slots;
         this.patients = patients;
@@ -69,18 +71,21 @@ public class BookingService {
         this.locations = locations;
         this.catalog = catalog;
         this.pricing = pricing;
+        this.reports = reports;
         this.changeCutoff = props.bookings().changeCutoff();
         this.clock = clock;
     }
 
     @Transactional(readOnly = true)
     public List<BookingDto> list(UUID userId) {
-        return bookings.findByUserIdOrderByCreatedAtDesc(userId).stream().map(BookingDto::from).toList();
+        List<Booking> found = bookings.findByUserIdOrderByCreatedAtDesc(userId);
+        Map<UUID, List<String>> reportIds = reports.publishedCodes(found.stream().map(Booking::getId).toList());
+        return found.stream().map(b -> BookingDto.from(b, reportIds.get(b.getId()))).toList();
     }
 
     @Transactional(readOnly = true)
     public BookingDto get(UUID userId, String code) {
-        return BookingDto.from(load(userId, code));
+        return dto(load(userId, code));
     }
 
     @Transactional
@@ -166,19 +171,19 @@ public class BookingService {
                 req.lines().get(i).patientIds().stream().distinct().toList(), i));
         }
         b.addEvent(BOOKED, b.isPaid() ? "Booking confirmed and paid" : "Booking confirmed · pay at collection", CUSTOMER, now);
-        return BookingDto.from(bookings.save(b));
+        return BookingDto.from(bookings.save(b), List.of());
     }
 
     @Transactional
     public BookingDto reschedule(UUID userId, String code, String slotId) {
         Booking b = load(userId, code);
         assertChangeable(b);
-        if (slotId.equals(b.getSlotDate() + "_" + b.getSlotKey())) return BookingDto.from(b);
+        if (slotId.equals(b.getSlotDate() + "_" + b.getSlotKey())) return dto(b);
         Reservation slot = slots.reserve(slotId, b.getMode(), b.getCitySlug());
         slots.release(b.getSlotDate(), b.getSlotKey());
         applySlot(b, slot);
         b.addEvent(b.getStatus(), "Rescheduled to " + slot.slot().date() + " · " + slot.slot().start(), CUSTOMER, clock.instant());
-        return BookingDto.from(b);
+        return dto(b);
     }
 
     @Transactional
@@ -189,7 +194,7 @@ public class BookingService {
         b.setStatus(CANCELLED);
         b.setCancelReason(reason.trim());
         b.addEvent(CANCELLED, reason.trim(), CUSTOMER, clock.instant());
-        return BookingDto.from(b);
+        return dto(b);
     }
 
     /** Free changes while not yet en route, and only until the cutoff before the slot (FAQ promise). */
@@ -213,16 +218,16 @@ public class BookingService {
         b.setSlotEnd(java.time.LocalTime.parse(slot.slot().end()));
     }
 
+    /** The customer-facing shape, with the codes of any published reports. */
+    BookingDto dto(Booking b) {
+        return BookingDto.from(b, reports.publishedCodes(List.of(b.getId())).get(b.getId()));
+    }
+
     private Booking load(UUID userId, String code) {
         return bookings.findByCodeAndUserId(code, userId).orElseThrow(() -> NotFoundException.of("Booking", code));
     }
 
     private String newCode() {
-        for (int attempt = 0; attempt < 10; attempt++) {
-            StringBuilder sb = new StringBuilder("BK");
-            for (int i = 0; i < 6; i++) sb.append(CODE_CHARS[RANDOM.nextInt(CODE_CHARS.length)]);
-            if (!bookings.existsByCode(sb.toString())) return sb.toString();
-        }
-        throw new IllegalStateException("Could not generate a unique booking code");
+        return PublicCode.generate("BK", bookings::existsByCode);
     }
 }

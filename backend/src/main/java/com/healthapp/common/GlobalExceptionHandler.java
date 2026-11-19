@@ -64,6 +64,12 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "This change conflicts with existing data. Refresh and try again.", req);
     }
 
+    /** An upload over spring.servlet.multipart.max-file-size, rejected before it reaches a controller. */
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    ResponseEntity<ApiError> handleTooLarge(org.springframework.web.multipart.MaxUploadSizeExceededException ex, HttpServletRequest req) {
+        return error(HttpStatus.CONTENT_TOO_LARGE, "The file is too large. The limit is 10 MB.", req);
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiError> handleOther(Exception ex, HttpServletRequest req) {
         // Spring MVC exceptions (404 no route, 405 wrong method, 415, ResponseStatusException …) carry their own status.

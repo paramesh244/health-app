@@ -14,6 +14,10 @@ spring:
       hibernate.default_batch_fetch_size: 50   # load booking children in batches, not one query per booking
     hibernate:
       ddl-auto: validate # Flyway owns the schema
+  servlet:
+    multipart:
+      max-file-size: 10MB      # keep in step with app.reports.max-size
+      max-request-size: 12MB
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -48,10 +52,20 @@ app:
     collection-fee: 99
   bookings:
     change-cutoff: 1h            # reschedule/cancel allowed until this long before the slot (FAQ promise)
+  reports:
+    storage-dir: ${REPORTS_DIR:./data/reports}   # uploaded PDFs (local disk; S3 later behind ReportFileStore)
+    max-size: 10MB
+  admin:
+    # Comma-separated 10-digit phones that are made ADMIN when they sign in. Use for the first admin(s).
+    phones: ${ADMIN_PHONES:}
   dev:
     # DEV ONLY: assign an eMedic automatically a few seconds after booking (stands in for the ops team).
     auto-assign: ${DEV_AUTO_ASSIGN:false}
     auto-assign-delay: 8s
+    # DEV ONLY: walk assigned bookings through en-route → collected → processing → report-ready, one step per
+    # lab-step, and publish demo reports with made-up values. Ignores the slot time. Never enable in production.
+    simulate-lab: ${DEV_SIMULATE_LAB:false}
+    lab-step: ${DEV_LAB_STEP:20s}
 
 management:
   endpoints:
