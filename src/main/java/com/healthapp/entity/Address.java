@@ -1,4 +1,4 @@
-package com.healthapp.account;
+package com.healthapp.entity;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -33,7 +33,7 @@ public class Address {
     private Instant createdAt;
     private Instant updatedAt;
 
-    Address(UUID id, UUID userId, Instant now) {
+    public Address(UUID id, UUID userId, Instant now) {
         this.id = id;
         this.userId = userId;
         this.createdAt = now;

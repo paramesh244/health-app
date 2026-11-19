@@ -1,4 +1,4 @@
-package com.healthapp.booking;
+package com.healthapp.dev;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -7,12 +7,17 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-import com.healthapp.catalog.CatalogService;
-import com.healthapp.common.NotFoundException;
 import com.healthapp.config.AppProperties;
-import com.healthapp.report.ReportDtos.NewSection;
-import com.healthapp.report.ReportDtos.ReportFile;
-import com.healthapp.report.ReportDtos.ReportUpload;
+import com.healthapp.dto.ReportDtos.NewSection;
+import com.healthapp.dto.ReportDtos.ReportFile;
+import com.healthapp.dto.ReportDtos.ReportUpload;
+import com.healthapp.entity.Booking;
+import com.healthapp.entity.BookingLine;
+import com.healthapp.entity.BookingPatient;
+import com.healthapp.exception.NotFoundException;
+import com.healthapp.repository.BookingRepository;
+import com.healthapp.service.BookingWorkflow;
+import com.healthapp.service.CatalogService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
  * published for each person, which makes the booking report-ready. The slot time is ignored. Scheduled by {@link DevLabJob} when DEV_SIMULATE_LAB=true.
  */
 @Service
-class DevLabSimulator {
+public class DevLabSimulator {
 
     private static final List<String> MOVING = List.of("assigned", "en-route", "collected", BookingWorkflow.PROCESSING);
 

@@ -1,12 +1,13 @@
-package com.healthapp.report;
+package com.healthapp.controller;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
-import com.healthapp.common.CurrentUser;
-import com.healthapp.report.ReportDtos.FileDownload;
-import com.healthapp.report.ReportDtos.LabReportDto;
+import com.healthapp.dto.ReportDtos.FileDownload;
+import com.healthapp.dto.ReportDtos.LabReportDto;
+import com.healthapp.service.ReportService;
+import com.healthapp.util.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

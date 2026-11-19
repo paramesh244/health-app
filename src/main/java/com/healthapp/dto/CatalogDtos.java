@@ -1,9 +1,10 @@
-package com.healthapp.catalog;
+package com.healthapp.dto;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.healthapp.entity.CatalogItem;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 
@@ -38,7 +39,7 @@ public final class CatalogDtos {
         BigDecimal rating,
         int bookings) {
 
-        static CatalogItemDto from(CatalogItem i) {
+        public static CatalogItemDto from(CatalogItem i) {
             return new CatalogItemDto(i.getId(), i.getSlug(), i.getKind(), i.getName(), i.getDescription(), i.getMrp(),
                 i.getPrice(), i.getParameterCount(), List.copyOf(i.getGroups()), i.getTatHours(), List.copyOf(i.getSamples()),
                 i.getFastingHours(), List.copyOf(i.getSystems()), List.copyOf(i.getConditions()), List.copyOf(i.getAudience()),

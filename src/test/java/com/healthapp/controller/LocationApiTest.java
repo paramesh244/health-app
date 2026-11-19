@@ -1,4 +1,4 @@
-package com.healthapp.location;
+package com.healthapp.controller;
 
 import static org.hamcrest.Matchers.everyItem;
 import static org.hamcrest.Matchers.hasSize;

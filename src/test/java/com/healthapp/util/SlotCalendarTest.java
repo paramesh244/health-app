@@ -1,4 +1,4 @@
-package com.healthapp.slot;
+package com.healthapp.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -11,8 +11,11 @@ import java.util.List;
 import java.util.Map;
 
 import com.healthapp.config.AppProperties;
-import com.healthapp.slot.SlotDtos.SlotDayDto;
-import com.healthapp.slot.SlotDtos.SlotDto;
+import com.healthapp.dto.SlotDtos.SlotDayDto;
+import com.healthapp.dto.SlotDtos.SlotDto;
+import com.healthapp.entity.SlotBlackout;
+import com.healthapp.entity.SlotTemplate;
+import com.healthapp.entity.SlotUsage;
 import org.junit.jupiter.api.Test;
 
 class SlotCalendarTest {

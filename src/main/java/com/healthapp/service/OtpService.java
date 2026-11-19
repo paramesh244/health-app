@@ -1,19 +1,21 @@
-package com.healthapp.auth;
+package com.healthapp.service;
 
 import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 
-import com.healthapp.common.BusinessRuleException;
 import com.healthapp.config.AppProperties;
+import com.healthapp.entity.OtpChallenge;
+import com.healthapp.exception.BusinessRuleException;
+import com.healthapp.repository.OtpChallengeRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Issues and checks one-time login codes, with resend cooldown, hourly cap and attempt limits. */
 @Service
-class OtpService {
+public class OtpService {
 
     private static final SecureRandom RANDOM = new SecureRandom();
 

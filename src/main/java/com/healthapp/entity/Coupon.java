@@ -1,4 +1,4 @@
-package com.healthapp.coupon;
+package com.healthapp.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;

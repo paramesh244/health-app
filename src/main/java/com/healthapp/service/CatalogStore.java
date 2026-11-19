@@ -1,9 +1,10 @@
-package com.healthapp.catalog;
+package com.healthapp.service;
 
 import java.util.List;
 
-import com.healthapp.catalog.CatalogDtos.CatalogItemDto;
 import com.healthapp.config.CacheConfig;
+import com.healthapp.dto.CatalogDtos.CatalogItemDto;
+import com.healthapp.repository.CatalogItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Component;
@@ -12,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** Loads the active catalog once and keeps it cached as immutable DTOs. */
 @Component
 @RequiredArgsConstructor
-class CatalogStore {
+public class CatalogStore {
 
     private final CatalogItemRepository items;
 

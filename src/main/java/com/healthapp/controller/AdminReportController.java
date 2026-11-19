@@ -1,5 +1,6 @@
-package com.healthapp.report;
+package com.healthapp.controller;
 
+import com.healthapp.service.ReportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

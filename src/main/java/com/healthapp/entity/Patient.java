@@ -1,4 +1,4 @@
-package com.healthapp.account;
+package com.healthapp.entity;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -34,13 +34,13 @@ public class Patient {
     private Instant createdAt;
     private Instant updatedAt;
 
-    Patient(UUID id, UUID userId, Instant now) {
+    public Patient(UUID id, UUID userId, Instant now) {
         this.id = id;
         this.userId = userId;
         this.createdAt = now;
     }
 
-    boolean isSelf() {
+    public boolean isSelf() {
         return SELF.equals(relation);
     }
 }

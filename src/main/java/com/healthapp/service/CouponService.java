@@ -1,4 +1,4 @@
-package com.healthapp.coupon;
+package com.healthapp.service;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -7,16 +7,12 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.healthapp.config.CacheConfig;
+import com.healthapp.repository.CouponRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-interface CouponRepository extends JpaRepository<Coupon, String> {
-    List<Coupon> findByActiveTrueOrderBySortOrder();
-}
 
 /** Coupon lookups. Discount calculation arrives with PricingService in Phase 4. */
 @Service

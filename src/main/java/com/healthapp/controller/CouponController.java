@@ -1,8 +1,9 @@
-package com.healthapp.coupon;
+package com.healthapp.controller;
 
 import java.util.List;
 
-import com.healthapp.coupon.CouponService.CouponDto;
+import com.healthapp.service.CouponService.CouponDto;
+import com.healthapp.service.CouponService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

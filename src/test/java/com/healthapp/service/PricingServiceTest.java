@@ -1,4 +1,4 @@
-package com.healthapp.pricing;
+package com.healthapp.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -6,9 +6,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import com.healthapp.config.AppProperties;
-import com.healthapp.coupon.CouponService.CouponDto;
-import com.healthapp.pricing.PricingDtos.Bill;
-import com.healthapp.pricing.PricingDtos.PricedLine;
+import com.healthapp.dto.PricingDtos.Bill;
+import com.healthapp.dto.PricingDtos.PricedLine;
+import com.healthapp.service.CouponService.CouponDto;
 import org.junit.jupiter.api.Test;
 
 /** The same scenarios the frontend's computeBill() produces (see core/utils/pricing.ts). */

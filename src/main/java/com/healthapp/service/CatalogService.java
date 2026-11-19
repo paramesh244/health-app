@@ -1,4 +1,4 @@
-package com.healthapp.catalog;
+package com.healthapp.service;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -8,9 +8,10 @@ import java.util.function.Predicate;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
-import com.healthapp.catalog.CatalogDtos.CatalogItemDto;
-import com.healthapp.catalog.CatalogDtos.CatalogQuery;
-import com.healthapp.common.NotFoundException;
+import com.healthapp.dto.CatalogDtos.CatalogItemDto;
+import com.healthapp.dto.CatalogDtos.CatalogQuery;
+import com.healthapp.entity.CatalogItem;
+import com.healthapp.exception.NotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

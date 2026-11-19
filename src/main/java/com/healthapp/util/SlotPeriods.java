@@ -1,4 +1,4 @@
-package com.healthapp.slot;
+package com.healthapp.util;
 
 import java.time.LocalTime;
 

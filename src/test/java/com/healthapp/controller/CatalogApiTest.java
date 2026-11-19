@@ -1,4 +1,4 @@
-package com.healthapp.catalog;
+package com.healthapp.controller;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.everyItem;

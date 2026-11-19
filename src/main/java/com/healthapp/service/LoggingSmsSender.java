@@ -1,4 +1,4 @@
-package com.healthapp.auth;
+package com.healthapp.service;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 /** Development stand-in: writes the code to the application log instead of sending an SMS. */
 @Slf4j
 @Component
-class LoggingSmsSender implements SmsSender {
+public class LoggingSmsSender implements SmsSender {
 
     @Override
     public void sendOtp(String phone, String code) {

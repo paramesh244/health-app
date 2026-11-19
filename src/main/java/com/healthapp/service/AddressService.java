@@ -1,17 +1,18 @@
-package com.healthapp.account;
+package com.healthapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
-import com.healthapp.account.AccountDtos.AddressDto;
-import com.healthapp.account.AccountDtos.AddressRequest;
-import com.healthapp.account.AccountDtos.Saved;
-import com.healthapp.common.BusinessRuleException;
-import com.healthapp.common.NotFoundException;
-import com.healthapp.location.LocationDtos.CityDto;
-import com.healthapp.location.LocationService;
+import com.healthapp.dto.AccountDtos.AddressDto;
+import com.healthapp.dto.AccountDtos.AddressRequest;
+import com.healthapp.dto.AccountDtos.Saved;
+import com.healthapp.dto.LocationDtos.CityDto;
+import com.healthapp.entity.Address;
+import com.healthapp.exception.BusinessRuleException;
+import com.healthapp.exception.NotFoundException;
+import com.healthapp.repository.AddressRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

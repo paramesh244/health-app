@@ -1,13 +1,15 @@
-package com.healthapp.location;
+package com.healthapp.service;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
 import com.healthapp.config.CacheConfig;
-import com.healthapp.location.LocationDtos.CentreDto;
-import com.healthapp.location.LocationDtos.CityDto;
-import com.healthapp.location.LocationDtos.Serviceability;
+import com.healthapp.dto.LocationDtos.CentreDto;
+import com.healthapp.dto.LocationDtos.CityDto;
+import com.healthapp.dto.LocationDtos.Serviceability;
+import com.healthapp.repository.CentreRepository;
+import com.healthapp.repository.CityRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;

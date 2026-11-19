@@ -1,11 +1,11 @@
-package com.healthapp.auth;
+package com.healthapp.service;
 
 import java.time.Clock;
 
-import com.healthapp.common.BusinessRuleException;
 import com.healthapp.config.AppProperties;
-import com.healthapp.user.AppUser;
-import com.healthapp.user.UserRepository;
+import com.healthapp.entity.AppUser;
+import com.healthapp.exception.BusinessRuleException;
+import com.healthapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-class LoginService {
+public class LoginService {
 
     private final OtpService otp;
     private final TokenService tokens;

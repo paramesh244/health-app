@@ -1,8 +1,9 @@
-package com.healthapp.slot;
+package com.healthapp.controller;
 
 import java.util.List;
 
-import com.healthapp.slot.SlotDtos.SlotDayDto;
+import com.healthapp.dto.SlotDtos.SlotDayDto;
+import com.healthapp.service.SlotService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;

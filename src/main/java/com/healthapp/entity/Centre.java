@@ -1,4 +1,4 @@
-package com.healthapp.location;
+package com.healthapp.entity;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;

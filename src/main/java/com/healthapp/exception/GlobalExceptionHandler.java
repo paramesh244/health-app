@@ -1,4 +1,4 @@
-package com.healthapp.common;
+package com.healthapp.exception;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;

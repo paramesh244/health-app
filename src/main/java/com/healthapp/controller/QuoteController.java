@@ -1,7 +1,8 @@
-package com.healthapp.pricing;
+package com.healthapp.controller;
 
-import com.healthapp.pricing.PricingDtos.Bill;
-import com.healthapp.pricing.PricingDtos.QuoteRequest;
+import com.healthapp.dto.PricingDtos.Bill;
+import com.healthapp.dto.PricingDtos.QuoteRequest;
+import com.healthapp.service.PricingService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

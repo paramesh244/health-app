@@ -1,4 +1,4 @@
-package com.healthapp.report;
+package com.healthapp.service;
 
 import org.springframework.core.io.Resource;
 
@@ -10,7 +10,7 @@ public interface ReportFileStore {
 
     void put(String key, byte[] content);
 
-    /** The stored file; throws {@link com.healthapp.common.NotFoundException} when it is missing. */
+    /** The stored file; throws {@link com.healthapp.exception.NotFoundException} when it is missing. */
     Resource get(String key);
 
     void delete(String key);

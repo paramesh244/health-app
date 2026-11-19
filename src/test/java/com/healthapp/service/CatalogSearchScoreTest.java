@@ -1,11 +1,12 @@
-package com.healthapp.catalog;
+package com.healthapp.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-import com.healthapp.catalog.CatalogDtos.CatalogItemDto;
+import com.healthapp.dto.CatalogDtos.CatalogItemDto;
+import com.healthapp.dto.ParameterGroup;
 import org.junit.jupiter.api.Test;
 
 /** Pure unit tests (no DB) for the scoring rules shared with the frontend's mock search. */

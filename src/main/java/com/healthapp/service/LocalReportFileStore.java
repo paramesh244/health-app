@@ -1,4 +1,4 @@
-package com.healthapp.report;
+package com.healthapp.service;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -6,8 +6,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
-import com.healthapp.common.NotFoundException;
 import com.healthapp.config.AppProperties;
+import com.healthapp.exception.NotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 /** Report PDFs in a folder on the server (app.reports.storage-dir). Never served directly — only via the API. */
 @Slf4j
 @Component
-class LocalReportFileStore implements ReportFileStore {
+public class LocalReportFileStore implements ReportFileStore {
 
     private final Path root;
 

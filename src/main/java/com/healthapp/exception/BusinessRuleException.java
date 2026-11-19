@@ -1,4 +1,4 @@
-package com.healthapp.common;
+package com.healthapp.exception;
 
 import org.springframework.http.HttpStatus;
 

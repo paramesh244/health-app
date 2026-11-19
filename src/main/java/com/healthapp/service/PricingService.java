@@ -1,22 +1,20 @@
-package com.healthapp.pricing;
+package com.healthapp.service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 import java.util.Locale;
 
-import com.healthapp.catalog.CatalogDtos.CatalogItemDto;
-import com.healthapp.catalog.CatalogService;
-import com.healthapp.common.BusinessRuleException;
-import com.healthapp.common.Inr;
-import com.healthapp.common.NotFoundException;
 import com.healthapp.config.AppProperties;
-import com.healthapp.coupon.CouponService;
-import com.healthapp.coupon.CouponService.CouponDto;
-import com.healthapp.pricing.PricingDtos.Bill;
-import com.healthapp.pricing.PricingDtos.CouponResult;
-import com.healthapp.pricing.PricingDtos.PricedLine;
-import com.healthapp.pricing.PricingDtos.QuoteRequest;
+import com.healthapp.dto.CatalogDtos.CatalogItemDto;
+import com.healthapp.dto.PricingDtos.Bill;
+import com.healthapp.dto.PricingDtos.CouponResult;
+import com.healthapp.dto.PricingDtos.PricedLine;
+import com.healthapp.dto.PricingDtos.QuoteRequest;
+import com.healthapp.exception.BusinessRuleException;
+import com.healthapp.exception.NotFoundException;
+import com.healthapp.service.CouponService.CouponDto;
+import com.healthapp.util.Inr;
 import org.springframework.stereotype.Service;
 
 /**

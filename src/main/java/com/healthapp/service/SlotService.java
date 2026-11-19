@@ -1,4 +1,4 @@
-package com.healthapp.slot;
+package com.healthapp.service;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -9,10 +9,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import com.healthapp.common.BusinessRuleException;
 import com.healthapp.config.AppProperties;
-import com.healthapp.slot.SlotDtos.SlotDayDto;
-import com.healthapp.slot.SlotDtos.SlotDto;
+import com.healthapp.dto.SlotDtos.SlotDayDto;
+import com.healthapp.dto.SlotDtos.SlotDto;
+import com.healthapp.entity.SlotTemplate;
+import com.healthapp.entity.SlotUsage;
+import com.healthapp.exception.BusinessRuleException;
+import com.healthapp.repository.SlotBlackoutRepository;
+import com.healthapp.repository.SlotTemplateRepository;
+import com.healthapp.repository.SlotUsageRepository;
+import com.healthapp.util.SlotCalendar;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

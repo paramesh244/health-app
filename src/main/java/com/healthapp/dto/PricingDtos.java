@@ -1,4 +1,4 @@
-package com.healthapp.pricing;
+package com.healthapp.dto;
 
 import java.math.BigDecimal;
 import java.util.List;

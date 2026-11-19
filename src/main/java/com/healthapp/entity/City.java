@@ -1,4 +1,4 @@
-package com.healthapp.location;
+package com.healthapp.entity;
 
 import java.util.ArrayList;
 import java.util.List;

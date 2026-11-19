@@ -1,4 +1,4 @@
-package com.healthapp.booking;
+package com.healthapp.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
@@ -13,6 +13,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
+import com.healthapp.dev.DemoLabPanel;
+import com.healthapp.support.ReportFixtures;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;

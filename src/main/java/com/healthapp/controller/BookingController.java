@@ -1,12 +1,13 @@
-package com.healthapp.booking;
+package com.healthapp.controller;
 
 import java.util.List;
 
-import com.healthapp.booking.BookingDtos.BookingDto;
-import com.healthapp.booking.BookingDtos.CancelRequest;
-import com.healthapp.booking.BookingDtos.CreateBookingRequest;
-import com.healthapp.booking.BookingDtos.RescheduleRequest;
-import com.healthapp.common.CurrentUser;
+import com.healthapp.dto.BookingDtos.BookingDto;
+import com.healthapp.dto.BookingDtos.CancelRequest;
+import com.healthapp.dto.BookingDtos.CreateBookingRequest;
+import com.healthapp.dto.BookingDtos.RescheduleRequest;
+import com.healthapp.service.BookingService;
+import com.healthapp.util.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

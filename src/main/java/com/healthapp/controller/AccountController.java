@@ -1,14 +1,16 @@
-package com.healthapp.account;
+package com.healthapp.controller;
 
 import java.util.List;
 import java.util.UUID;
 
-import com.healthapp.account.AccountDtos.AddressDto;
-import com.healthapp.account.AccountDtos.AddressRequest;
-import com.healthapp.account.AccountDtos.PatientDto;
-import com.healthapp.account.AccountDtos.PatientRequest;
-import com.healthapp.account.AccountDtos.Saved;
-import com.healthapp.common.CurrentUser;
+import com.healthapp.dto.AccountDtos.AddressDto;
+import com.healthapp.dto.AccountDtos.AddressRequest;
+import com.healthapp.dto.AccountDtos.PatientDto;
+import com.healthapp.dto.AccountDtos.PatientRequest;
+import com.healthapp.dto.AccountDtos.Saved;
+import com.healthapp.service.AddressService;
+import com.healthapp.service.PatientService;
+import com.healthapp.util.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

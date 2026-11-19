@@ -1,4 +1,4 @@
-package com.healthapp.booking;
+package com.healthapp.service;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -6,12 +6,18 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import com.healthapp.common.BusinessRuleException;
 import com.healthapp.config.AppProperties;
-import com.healthapp.report.ReportDtos.PublishedReport;
-import com.healthapp.report.ReportDtos.ReportSubject;
-import com.healthapp.report.ReportDtos.ReportUpload;
-import com.healthapp.report.ReportService;
+import com.healthapp.dto.ReportDtos.PublishedReport;
+import com.healthapp.dto.ReportDtos.ReportSubject;
+import com.healthapp.dto.ReportDtos.ReportUpload;
+import com.healthapp.entity.Booking;
+import com.healthapp.entity.BookingEvent;
+import com.healthapp.entity.BookingLine;
+import com.healthapp.entity.BookingPatient;
+import com.healthapp.entity.Emedic;
+import com.healthapp.exception.BusinessRuleException;
+import com.healthapp.repository.BookingRepository;
+import com.healthapp.repository.EmedicRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,10 +27,10 @@ import org.springframework.transaction.annotation.Transactional;
  * from publishing a report for every person in the booking.
  */
 @Service
-class BookingWorkflow {
+public class BookingWorkflow {
 
     static final List<String> FLOW = List.of("booked", "assigned", "en-route", "collected", "processing", "report-ready");
-    static final String PROCESSING = "processing";
+    public static final String PROCESSING = "processing";
     static final String REPORT_READY = "report-ready";
 
     private final BookingRepository bookings;
@@ -59,7 +65,7 @@ class BookingWorkflow {
     }
 
     /** One step along the flow, from assigned up to processing (report-ready comes from {@link #publishReport}). */
-    void advance(Booking b, String actor, Instant now) {
+    public void advance(Booking b, String actor, Instant now) {
         int i = FLOW.indexOf(b.getStatus());
         if (i < FLOW.indexOf("assigned") || i >= FLOW.indexOf(PROCESSING)) {
             throw BusinessRuleException.conflict("BOOKING_LOCKED", "A " + b.getStatus() + " booking can't be moved forward.");
@@ -76,7 +82,7 @@ class BookingWorkflow {
      * Publishes one person's report (their PDF, plus result values if given). When everyone in the booking has a
      * published report, the booking becomes report-ready. The default title lists the tests booked for that person.
      */
-    PublishedReport publishReport(Booking b, UUID patientId, ReportUpload upload, String actor, Instant now) {
+    public PublishedReport publishReport(Booking b, UUID patientId, ReportUpload upload, String actor, Instant now) {
         if (!UPLOADABLE.contains(b.getStatus())) {
             throw BusinessRuleException.conflict("SAMPLE_NOT_COLLECTED", "Reports can be uploaded once the sample is collected.");
         }

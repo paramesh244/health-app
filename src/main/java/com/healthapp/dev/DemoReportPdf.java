@@ -1,19 +1,19 @@
-package com.healthapp.booking;
+package com.healthapp.dev;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.healthapp.report.ReportDtos;
-import com.healthapp.report.ReportDtos.NewParameter;
-import com.healthapp.report.ReportDtos.NewSection;
+import com.healthapp.dto.ReportDtos.NewParameter;
+import com.healthapp.dto.ReportDtos.NewSection;
+import com.healthapp.dto.ReportDtos;
 
 /**
  * DEV ONLY: a one-page PDF listing the demo results, so simulated reports have a document like uploaded ones.
  * Hand-written PDF (Helvetica, Latin-1 text) to avoid a PDF library just for demo data. Clearly marked as a demo.
  */
-final class DemoReportPdf {
+public final class DemoReportPdf {
 
     private static final int TOP = 790, BOTTOM = 60, LEFT = 50;
 

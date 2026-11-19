@@ -1,4 +1,4 @@
-package com.healthapp.booking;
+package com.healthapp.dev;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -7,9 +7,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-import com.healthapp.report.ReportDtos;
-import com.healthapp.report.ReportDtos.NewParameter;
-import com.healthapp.report.ReportDtos.NewSection;
+import com.healthapp.dto.ReportDtos.NewParameter;
+import com.healthapp.dto.ReportDtos.NewSection;
+import com.healthapp.dto.ReportDtos;
 import org.junit.jupiter.api.Test;
 
 class DemoLabPanelTest {

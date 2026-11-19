@@ -1,4 +1,4 @@
-package com.healthapp.common;
+package com.healthapp.util;
 
 import java.util.UUID;
 

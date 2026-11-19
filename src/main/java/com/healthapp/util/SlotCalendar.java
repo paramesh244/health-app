@@ -1,4 +1,4 @@
-package com.healthapp.slot;
+package com.healthapp.util;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -9,24 +9,27 @@ import java.util.List;
 import java.util.Map;
 
 import com.healthapp.config.AppProperties;
-import com.healthapp.slot.SlotDtos.SlotDayDto;
-import com.healthapp.slot.SlotDtos.SlotDto;
+import com.healthapp.dto.SlotDtos.SlotDayDto;
+import com.healthapp.dto.SlotDtos.SlotDto;
+import com.healthapp.entity.SlotBlackout;
+import com.healthapp.entity.SlotTemplate;
+import com.healthapp.entity.SlotUsage;
 
 /**
  * Pure slot-calendar rules (no I/O), so they can be unit-tested with any "now".
  * Mirrors the frontend mock: express window first, then templates by start time.
  */
-final class SlotCalendar {
+public final class SlotCalendar {
 
-    static final String EXPRESS = "express";
+    public static final String EXPRESS = "express";
     private static final DateTimeFormatter HH_MM = DateTimeFormatter.ofPattern("HH:mm");
 
     private SlotCalendar() {}
 
     /** Inputs already loaded from the database for the requested range. */
-    record Data(List<SlotTemplate> templates, List<SlotBlackout> blackouts, Map<SlotUsage.Key, Integer> booked) {}
+    public record Data(List<SlotTemplate> templates, List<SlotBlackout> blackouts, Map<SlotUsage.Key, Integer> booked) {}
 
-    static List<SlotDayDto> build(LocalDateTime now, String mode, String city, int days, Data data, AppProperties.Slots rules) {
+    public static List<SlotDayDto> build(LocalDateTime now, String mode, String city, int days, Data data, AppProperties.Slots rules) {
         LocalDate today = now.toLocalDate();
         LocalDateTime earliest = now.plus(rules.minLead());
         List<SlotDayDto> result = new ArrayList<>(days);

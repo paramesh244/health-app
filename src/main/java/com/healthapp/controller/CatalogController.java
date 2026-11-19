@@ -1,9 +1,10 @@
-package com.healthapp.catalog;
+package com.healthapp.controller;
 
 import java.util.List;
 
-import com.healthapp.catalog.CatalogDtos.CatalogItemDto;
-import com.healthapp.catalog.CatalogDtos.CatalogQuery;
+import com.healthapp.dto.CatalogDtos.CatalogItemDto;
+import com.healthapp.dto.CatalogDtos.CatalogQuery;
+import com.healthapp.service.CatalogService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

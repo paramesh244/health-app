@@ -1,14 +1,15 @@
-package com.healthapp.booking;
+package com.healthapp.service;
 
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
 
-import com.healthapp.booking.BookingDtos.BookingDto;
-import com.healthapp.common.NotFoundException;
-import com.healthapp.report.ReportDtos.AdminReportDto;
-import com.healthapp.report.ReportDtos.ReportUpload;
-import com.healthapp.report.ReportService;
+import com.healthapp.dto.BookingDtos.BookingDto;
+import com.healthapp.dto.ReportDtos.AdminReportDto;
+import com.healthapp.dto.ReportDtos.ReportUpload;
+import com.healthapp.entity.Booking;
+import com.healthapp.exception.NotFoundException;
+import com.healthapp.repository.BookingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 /** What the lab team (ADMIN/OPS) does to a booking: look it up, move it along, upload reports. */
 @Service
 @RequiredArgsConstructor
-class AdminBookingService {
+public class AdminBookingService {
 
     static final String OPS = "ops";
 
@@ -27,7 +28,7 @@ class AdminBookingService {
     private final Clock clock;
 
     /** A booking as the customer sees it, plus every report on it (drafts included). */
-    record AdminBookingView(BookingDto booking, List<AdminReportDto> reports) {}
+    public record AdminBookingView(BookingDto booking, List<AdminReportDto> reports) {}
 
     @Transactional(readOnly = true)
     public AdminBookingView view(String code) {

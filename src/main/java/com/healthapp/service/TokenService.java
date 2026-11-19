@@ -1,4 +1,4 @@
-package com.healthapp.auth;
+package com.healthapp.service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -9,10 +9,12 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.HexFormat;
 
-import com.healthapp.common.BusinessRuleException;
 import com.healthapp.config.AppProperties;
-import com.healthapp.user.AppUser;
-import com.healthapp.user.UserRepository;
+import com.healthapp.entity.AppUser;
+import com.healthapp.entity.RefreshToken;
+import com.healthapp.exception.BusinessRuleException;
+import com.healthapp.repository.RefreshTokenRepository;
+import com.healthapp.repository.UserRepository;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -23,9 +25,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Short-lived JWT access tokens plus rotating, revocable refresh tokens. */
 @Service
-class TokenService {
+public class TokenService {
 
-    record Tokens(String accessToken, String refreshToken, long expiresIn, AppUser user) {}
+    public record Tokens(String accessToken, String refreshToken, long expiresIn, AppUser user) {}
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final String SESSION_EXPIRED = "Your session has expired. Please log in again.";

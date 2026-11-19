@@ -1,10 +1,11 @@
-package com.healthapp.catalog;
+package com.healthapp.entity;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.healthapp.dto.ParameterGroup;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

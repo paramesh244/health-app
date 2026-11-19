@@ -1,4 +1,4 @@
-package com.healthapp.report;
+package com.healthapp.dto;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -9,6 +9,8 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.healthapp.entity.LabReport;
+import com.healthapp.entity.ReportParameter;
 
 /** JSON shapes mirroring LabReport in frontend/src/app/core/models/report.model.ts, plus the inputs for publishing. */
 public final class ReportDtos {
@@ -34,7 +36,7 @@ public final class ReportDtos {
         List<SectionDto> sections,
         DocumentDto document) {
 
-        static LabReportDto from(LabReport r) {
+        public static LabReportDto from(LabReport r) {
             Map<String, List<ParameterDto>> sections = new LinkedHashMap<>();
             for (ReportParameter p : r.getParameters()) {
                 sections.computeIfAbsent(p.getSection(), k -> new ArrayList<>()).add(ParameterDto.from(p));
@@ -61,7 +63,7 @@ public final class ReportDtos {
     public record DocumentDto(String name, long size, String uploadedAt) {}
 
     /** File name offered on download, e.g. RP4K9T2M-Neha-Iyer.pdf. */
-    static String downloadName(LabReport r) {
+    public static String downloadName(LabReport r) {
         String who = r.getPatientName() == null ? "" : r.getPatientName().replaceAll("[^A-Za-z0-9]+", "-").replaceAll("^-|-$", "");
         return r.getCode() + (who.isEmpty() ? "" : "-" + who) + ".pdf";
     }
@@ -74,7 +76,7 @@ public final class ReportDtos {
     public record AdminReportDto(String id, String patientId, String patientName, String status, String title, String doctor,
                                  String fileName, Long fileSize, String uploadedAt, String uploadedBy, int resultCount,
                                  String reportedAt) {
-        static AdminReportDto from(LabReport r) {
+        public static AdminReportDto from(LabReport r) {
             return new AdminReportDto(r.getCode(), r.getPatientId().toString(), r.getPatientName(), r.getStatus(), r.getTitle(),
                 r.getDoctor(), r.getFileName(), r.getFileSize(), r.getUploadedAt() == null ? null : r.getUploadedAt().toString(),
                 r.getUploadedBy() == null ? null : r.getUploadedBy().toString(), r.getParameters().size(),
@@ -88,7 +90,7 @@ public final class ReportDtos {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ParameterDto(String name, double value, String unit, double low, double high, String note, String flag) {
 
-        static ParameterDto from(ReportParameter p) {
+        public static ParameterDto from(ReportParameter p) {
             return new ParameterDto(p.getName(), p.getValue().doubleValue(), p.getUnit(), p.getLow().doubleValue(),
                 p.getHigh().doubleValue(), p.getNote(), flagOf(p.getValue(), p.getLow(), p.getHigh()));
         }

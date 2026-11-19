@@ -1,4 +1,4 @@
-package com.healthapp.account;
+package com.healthapp.controller;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;

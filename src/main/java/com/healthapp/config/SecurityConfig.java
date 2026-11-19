@@ -2,7 +2,7 @@ package com.healthapp.config;
 
 import java.io.IOException;
 
-import com.healthapp.common.ApiError;
+import com.healthapp.exception.ApiError;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;

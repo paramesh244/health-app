@@ -1,4 +1,4 @@
-package com.healthapp.account;
+package com.healthapp.service;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -6,11 +6,13 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-import com.healthapp.account.AccountDtos.PatientDto;
-import com.healthapp.account.AccountDtos.PatientRequest;
-import com.healthapp.account.AccountDtos.Saved;
-import com.healthapp.common.BusinessRuleException;
-import com.healthapp.common.NotFoundException;
+import com.healthapp.dto.AccountDtos.PatientDto;
+import com.healthapp.dto.AccountDtos.PatientRequest;
+import com.healthapp.dto.AccountDtos.Saved;
+import com.healthapp.entity.Patient;
+import com.healthapp.exception.BusinessRuleException;
+import com.healthapp.exception.NotFoundException;
+import com.healthapp.repository.PatientRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

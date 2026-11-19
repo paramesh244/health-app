@@ -1,4 +1,4 @@
-package com.healthapp.booking;
+package com.healthapp.dev;
 
 import java.time.Clock;
 
@@ -15,7 +15,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 @EnableScheduling
 @ConditionalOnProperty(name = "app.dev.simulate-lab", havingValue = "true")
 @RequiredArgsConstructor
-class DevLabJob {
+public class DevLabJob {
 
     private final DevLabSimulator simulator;
     private final Clock clock;

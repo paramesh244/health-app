@@ -1,6 +1,8 @@
-package com.healthapp.user;
+package com.healthapp.controller;
 
-import com.healthapp.common.CurrentUser;
+import com.healthapp.dto.UserDto;
+import com.healthapp.service.ProfileService;
+import com.healthapp.util.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

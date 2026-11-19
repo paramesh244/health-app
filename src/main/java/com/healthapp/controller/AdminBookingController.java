@@ -1,17 +1,18 @@
-package com.healthapp.booking;
+package com.healthapp.controller;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
-import com.healthapp.booking.AdminBookingService.AdminBookingView;
-import com.healthapp.booking.BookingDtos.BookingDto;
-import com.healthapp.common.BusinessRuleException;
-import com.healthapp.common.CurrentUser;
-import com.healthapp.report.ReportDtos.AdminReportDto;
-import com.healthapp.report.ReportDtos.NewSection;
-import com.healthapp.report.ReportDtos.ReportFile;
-import com.healthapp.report.ReportDtos.ReportUpload;
+import com.healthapp.dto.BookingDtos.BookingDto;
+import com.healthapp.dto.ReportDtos.AdminReportDto;
+import com.healthapp.dto.ReportDtos.NewSection;
+import com.healthapp.dto.ReportDtos.ReportFile;
+import com.healthapp.dto.ReportDtos.ReportUpload;
+import com.healthapp.exception.BusinessRuleException;
+import com.healthapp.service.AdminBookingService.AdminBookingView;
+import com.healthapp.service.AdminBookingService;
+import com.healthapp.util.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;

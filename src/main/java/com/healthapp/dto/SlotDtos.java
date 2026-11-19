@@ -1,4 +1,4 @@
-package com.healthapp.slot;
+package com.healthapp.dto;
 
 import java.util.List;
 

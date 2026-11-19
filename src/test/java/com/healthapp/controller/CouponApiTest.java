@@ -1,4 +1,4 @@
-package com.healthapp.coupon;
+package com.healthapp.controller;
 
 import static org.hamcrest.Matchers.contains;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;

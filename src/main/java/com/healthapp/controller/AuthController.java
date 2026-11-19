@@ -1,7 +1,10 @@
-package com.healthapp.auth;
+package com.healthapp.controller;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.healthapp.user.UserDto;
+import com.healthapp.dto.UserDto;
+import com.healthapp.service.LoginService;
+import com.healthapp.service.OtpService;
+import com.healthapp.service.TokenService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

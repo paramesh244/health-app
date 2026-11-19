@@ -1,4 +1,4 @@
-package com.healthapp.booking;
+package com.healthapp.dev;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -7,17 +7,17 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Random;
 
-import com.healthapp.report.ReportDtos.NewParameter;
-import com.healthapp.report.ReportDtos.NewSection;
+import com.healthapp.dto.ReportDtos.NewParameter;
+import com.healthapp.dto.ReportDtos.NewSection;
 
 /**
  * DEV ONLY: made-up results for the lab simulator. Sections are picked by the body systems of the tests booked
  * (CBC when nothing matches); values usually land inside the reference range, sometimes just outside it.
  * Ranges follow the frontend's demo reports (data/mock/account-seed.ts). Not medical data.
  */
-final class DemoLabPanel {
+public final class DemoLabPanel {
 
-    static final String DOCTOR = "Dr. Kavya Iyer, MD (Pathology)";
+    public static final String DOCTOR = "Dr. Kavya Iyer, MD (Pathology)";
     static final String OUT_OF_RANGE_NOTE = "Outside the reference range. Please discuss this result with your doctor.";
     private static final double OUT_OF_RANGE_CHANCE = 0.15;
 

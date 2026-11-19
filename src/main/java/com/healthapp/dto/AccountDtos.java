@@ -1,6 +1,8 @@
-package com.healthapp.account;
+package com.healthapp.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.healthapp.entity.Address;
+import com.healthapp.entity.Patient;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -14,7 +16,7 @@ public final class AccountDtos {
     private AccountDtos() {}
 
     public record PatientDto(String id, String name, int age, String gender, String relation) {
-        static PatientDto from(Patient p) {
+        public static PatientDto from(Patient p) {
             return new PatientDto(p.getId().toString(), p.getName(), p.getAge(), p.getGender(), p.getRelation());
         }
     }
@@ -27,7 +29,7 @@ public final class AccountDtos {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record AddressDto(String id, String label, String line1, String line2, String landmark, String city, String pincode) {
-        static AddressDto from(Address a) {
+        public static AddressDto from(Address a) {
             return new AddressDto(a.getId().toString(), a.getLabel(), a.getLine1(), a.getLine2(), a.getLandmark(), a.getCity(), a.getPincode());
         }
     }

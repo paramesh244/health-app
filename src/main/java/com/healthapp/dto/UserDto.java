@@ -1,6 +1,7 @@
-package com.healthapp.user;
+package com.healthapp.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.healthapp.entity.AppUser;
 
 /** Mirrors the User interface in frontend/src/app/core/models/user.model.ts. */
 @JsonInclude(JsonInclude.Include.NON_NULL)

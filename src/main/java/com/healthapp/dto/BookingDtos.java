@@ -1,4 +1,4 @@
-package com.healthapp.booking;
+package com.healthapp.dto;
 
 import java.math.BigDecimal;
 import java.time.format.DateTimeFormatter;
@@ -6,10 +6,13 @@ import java.util.List;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.healthapp.account.AccountDtos.AddressDto;
-import com.healthapp.account.AccountDtos.PatientDto;
-import com.healthapp.location.LocationDtos.CentreDto;
-import com.healthapp.slot.SlotDtos.SlotDto;
+import com.healthapp.dto.AccountDtos.AddressDto;
+import com.healthapp.dto.AccountDtos.PatientDto;
+import com.healthapp.dto.LocationDtos.CentreDto;
+import com.healthapp.dto.SlotDtos.SlotDto;
+import com.healthapp.entity.Booking;
+import com.healthapp.entity.Emedic;
+import com.healthapp.util.SlotPeriods;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -43,11 +46,11 @@ public final class BookingDtos {
         List<String> reportIds) {
 
         /** {@code reportIds}: codes of the booking's published reports (left out when there are none). */
-        static BookingDto from(Booking b, List<String> reportIds) {
+        public static BookingDto from(Booking b, List<String> reportIds) {
             String slotId = b.getSlotDate() + "_" + b.getSlotKey();
             boolean express = "express".equals(b.getSlotKey());
             SlotDto slot = new SlotDto(slotId, b.getSlotDate().toString(), HH_MM.format(b.getSlotStart()), HH_MM.format(b.getSlotEnd()),
-                com.healthapp.slot.SlotPeriods.of(b.getSlotStart()), 0, express ? Boolean.TRUE : null);
+                com.healthapp.util.SlotPeriods.of(b.getSlotStart()), 0, express ? Boolean.TRUE : null);
             Emedic e = b.getEmedic();
             return new BookingDto(
                 b.getCode(),

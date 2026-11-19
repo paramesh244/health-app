@@ -1,9 +1,12 @@
-package com.healthapp.user;
+package com.healthapp.service;
 
 import java.time.Clock;
 import java.util.UUID;
 
-import com.healthapp.common.NotFoundException;
+import com.healthapp.dto.UserDto;
+import com.healthapp.entity.AppUser;
+import com.healthapp.exception.NotFoundException;
+import com.healthapp.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

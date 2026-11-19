@@ -1,4 +1,4 @@
-package com.healthapp.common;
+package com.healthapp.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

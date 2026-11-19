@@ -1,10 +1,11 @@
-package com.healthapp.location;
+package com.healthapp.controller;
 
 import java.util.List;
 
-import com.healthapp.location.LocationDtos.CentreDto;
-import com.healthapp.location.LocationDtos.CityDto;
-import com.healthapp.location.LocationDtos.Serviceability;
+import com.healthapp.dto.LocationDtos.CentreDto;
+import com.healthapp.dto.LocationDtos.CityDto;
+import com.healthapp.dto.LocationDtos.Serviceability;
+import com.healthapp.service.LocationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

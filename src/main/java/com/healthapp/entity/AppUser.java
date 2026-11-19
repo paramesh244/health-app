@@ -1,4 +1,4 @@
-package com.healthapp.user;
+package com.healthapp.entity;
 
 import java.time.Instant;
 import java.util.UUID;
