@@ -2,6 +2,8 @@ package com.healthapp.config;
 
 import java.io.IOException;
 
+import com.healthapp.entity.AppUser;
+import com.healthapp.entity.StaffAccount;
 import com.healthapp.exception.ApiError;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -24,14 +26,24 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Stateless JWT security:
- *   public  – health/info, Swagger, /api/auth/**, read-only catalog, locations, coupons and slots, POST /api/quote
- *   ADMIN/OPS – /api/admin/**
- *   signed in – everything else under /api/** (e.g. /api/me/**)
+ *   public       – health/info, Swagger, /api/auth/** and /api/staff/auth/** (logins), read-only catalog, locations,
+ *                  coupons and slots, POST /api/quote
+ *   any staff    – /api/staff/me/** (own account, password change)
+ *   SUPER_ADMIN  – catalog, cities, centres, admin accounts and the audit log under /api/admin/**
+ *   ADMIN+       – the rest of /api/admin/**
+ *   EMEDIC       – /api/emedic/** (their own bookings)
+ *   customers    – everything else under /api/** (e.g. /api/me/**)
  *   public  – GET on anything outside /api (the bundled Angular app; see SpaWebConfig)
  * Errors are returned in the same ApiError JSON shape as the rest of the API.
  */
 @Configuration
 public class SecurityConfig {
+
+    private static final String SUPER_ADMIN = StaffAccount.SUPER_ADMIN, ADMIN = StaffAccount.ADMIN, EMEDIC = StaffAccount.EMEDIC;
+
+    /** The catalog (tests/packages, cities, centres), admin accounts and the audit log. */
+    static final String[] SUPER_ADMIN_ONLY = {
+        "/api/admin/catalog/**", "/api/admin/cities/**", "/api/admin/centres/**", "/api/admin/admins/**", "/api/admin/audit/**"};
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthenticationConverter jwtConverter, JsonMapper json) throws Exception {
@@ -49,11 +61,14 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/actuator/health/**", "/actuator/info").permitAll()
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
-                .requestMatchers("/api/auth/**").permitAll()
+                .requestMatchers("/api/auth/**", "/api/staff/auth/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/catalog/**", "/api/cities", "/api/centres", "/api/serviceability", "/api/coupons", "/api/slots").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/quote").permitAll()
-                .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OPS")
-                .requestMatchers("/api/**").authenticated()
+                .requestMatchers("/api/staff/me/**").hasAnyRole(SUPER_ADMIN, ADMIN, EMEDIC, JwtConfig.PASSWORD_CHANGE_ROLE)
+                .requestMatchers(SUPER_ADMIN_ONLY).hasRole(SUPER_ADMIN)
+                .requestMatchers("/api/admin/**").hasAnyRole(SUPER_ADMIN, ADMIN)
+                .requestMatchers("/api/emedic/**").hasRole(EMEDIC)
+                .requestMatchers("/api/**").hasRole(AppUser.ROLE_USER)
                 // Everything outside /api is the bundled Angular app (static files + SPA routes): public, read-only.
                 .requestMatchers(HttpMethod.GET, "/**").permitAll()
                 .anyRequest().denyAll())
@@ -65,7 +80,7 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /** Used to hash one-time login codes. */
+    /** Hashes one-time login codes and staff passwords. */
     @Bean
     PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

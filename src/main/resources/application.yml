@@ -58,9 +58,12 @@ app:
   reports:
     storage-dir: ${REPORTS_DIR:./data/reports}   # uploaded PDFs (local disk; S3 later behind ReportFileStore)
     max-size: 10MB
-  admin:
-    # Comma-separated 10-digit phones that are made ADMIN when they sign in. Use for the first admin(s).
-    phones: ${ADMIN_PHONES:}
+  staff:
+    # First SUPER_ADMIN, created at startup only when no active super admin exists. Remove after first login.
+    bootstrap-username: ${SUPER_ADMIN_USERNAME:}
+    bootstrap-password: ${SUPER_ADMIN_PASSWORD:}
+    max-failed-logins: 5         # then the account is locked for `lockout`
+    lockout: 15m
   dev:
     # DEV ONLY: assign an eMedic automatically a few seconds after booking (stands in for the ops team).
     auto-assign: ${DEV_AUTO_ASSIGN:false}

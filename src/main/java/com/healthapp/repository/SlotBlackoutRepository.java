@@ -9,4 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SlotBlackoutRepository extends JpaRepository<SlotBlackout, UUID> {
     List<SlotBlackout> findByDateBetween(LocalDate from, LocalDate to);
+
+    List<SlotBlackout> findByDateGreaterThanEqualOrderByDate(java.time.LocalDate from);
 }

@@ -35,13 +35,18 @@ public abstract class ReportFixtures extends IntegrationTest {
 
     /** Full Body Essential for both people, Lipid Profile for the mother, on day +4 (slot index picks the hour). */
     protected Customer customerWithBooking(int slotIndex) throws Exception {
+        return customerWithBooking(4, slotIndex);
+    }
+
+    /** Same, on day +{@code day} (0 = today; later tests use other days so slots don't fill up). */
+    protected Customer customerWithBooking(int day, int slotIndex) throws Exception {
         String auth = bearer();
         UUID self = UUID.randomUUID(), mother = UUID.randomUUID(), address = UUID.randomUUID();
         putJson(auth, "/api/me/patients/" + self, "{\"name\":\"Ravi Kumar\",\"age\":45,\"gender\":\"Male\",\"relation\":\"Self\"}");
         putJson(auth, "/api/me/patients/" + mother, "{\"name\":\"Meena Kumar\",\"age\":70,\"gender\":\"Female\",\"relation\":\"Mother\"}");
         putJson(auth, "/api/me/addresses/" + address, "{\"label\":\"Home\",\"line1\":\"4 Brigade Road\",\"pincode\":\"560001\"}");
-        String slots = mvc.perform(get("/api/slots?mode=home&city=bengaluru&days=5")).andReturn().getResponse().getContentAsString();
-        List<String> ids = JsonPath.read(slots, "$[4].slots[?(!@.express)].id");
+        String slots = mvc.perform(get("/api/slots?mode=home&city=bengaluru&days=" + (day + 1))).andReturn().getResponse().getContentAsString();
+        List<String> ids = JsonPath.read(slots, "$[" + day + "].slots[?(!@.express)].id");
         String body = """
             {"mode":"home","slotId":"%s","addressId":"%s",
              "lines":[{"itemId":"p-full-body-essential","patientIds":["%s","%s"]},{"itemId":"t-lipid-profile","patientIds":["%s"]}],

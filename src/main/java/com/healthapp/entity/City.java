@@ -33,4 +33,8 @@ public class City {
 
     private int sortOrder;
     private boolean active;
+
+    public City(String slug) {
+        this.slug = slug;
+    }
 }

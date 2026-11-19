@@ -58,7 +58,7 @@ public class BookingWorkflow {
     }
 
     /** Home visits get an eMedic; lab visits just notify the centre — same notes as the frontend mock. */
-    void assign(Booking b, Emedic emedic, String actor, Instant now) {
+    public void assign(Booking b, Emedic emedic, String actor, Instant now) {
         b.setStatus("assigned");
         b.setEmedic(emedic);
         b.addEvent("assigned", emedic != null ? emedic.getName() + " will collect your sample" : "The centre has your booking", actor, now);
@@ -71,6 +71,7 @@ public class BookingWorkflow {
             throw BusinessRuleException.conflict("BOOKING_LOCKED", "A " + b.getStatus() + " booking can't be moved forward.");
         }
         String next = FLOW.get(i + 1);
+        if ("collected".equals(next) && b.getEmedic() != null) b.getEmedic().setCollections(b.getEmedic().getCollections() + 1);
         b.setStatus(next);
         b.addEvent(next, noteFor(next, b), actor, now);
     }

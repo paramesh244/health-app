@@ -31,4 +31,8 @@ public class Coupon {
     private Instant validFrom;
     private Instant validTo;
     private int sortOrder;
+
+    public Coupon(String code) {
+        this.code = code;
+    }
 }

@@ -11,6 +11,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -21,16 +23,20 @@ import org.testcontainers.junit.jupiter.Testcontainers;
  * Login codes are fixed to {@value #OTP} so tests can sign in.
  */
 @SpringBootTest(properties = {"app.otp.dev-code=" + IntegrationTest.OTP, "app.dev.auto-assign=false",
-    "app.admin.phones=" + IntegrationTest.ADMIN_PHONE, "app.reports.storage-dir=target/test-reports"})
+    "app.staff.bootstrap-username=" + IntegrationTest.ROOT, "app.staff.bootstrap-password=" + IntegrationTest.ROOT_PASSWORD,
+    "app.reports.storage-dir=target/test-reports"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 @Testcontainers(disabledWithoutDocker = true)
 public abstract class IntegrationTest {
 
     protected static final String OTP = "123456";
-    /** Becomes ADMIN on sign-in (app.admin.phones). Test phones from {@link #newPhone()} start with 9, so never clash. */
-    protected static final String ADMIN_PHONE = "8000000001";
-    private static String adminBearer;
+    /** The bootstrap SUPER_ADMIN (app.staff.bootstrap-*), created at startup. */
+    protected static final String ROOT = "root", ROOT_PASSWORD = "Super-pass-2026";
+    /** Password every test staff account ends up with after its first-login change. */
+    protected static final String STAFF_PASSWORD = "Staff-pass-2026";
+    private static final AtomicInteger USERNAMES = new AtomicInteger();
+    private static String superAdminBearer, adminBearer;
     private static final AtomicInteger PHONES = new AtomicInteger();
 
     @Autowired
@@ -57,10 +63,46 @@ public abstract class IntegrationTest {
         return "Bearer " + JsonPath.read(signIn(newPhone()), "$.accessToken");
     }
 
-    /** "Bearer <accessToken>" for the admin; signed in once per run (the OTP resend cooldown forbids repeats). */
+    protected static String newUsername(String prefix) {
+        return prefix + "." + (System.nanoTime() % 100_000) + "." + USERNAMES.incrementAndGet();
+    }
+
+    /** POST /api/staff/auth/login; returns the response for the caller to check. */
+    protected ResultActions staffLogin(String username, String password) throws Exception {
+        return mvc.perform(post("/api/staff/auth/login").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"username\":\"" + username + "\",\"password\":\"" + password + "\"}"));
+    }
+
+    protected String bearerOf(ResultActions session) throws Exception {
+        return "Bearer " + JsonPath.read(session.andReturn().getResponse().getContentAsString(), "$.accessToken");
+    }
+
+    protected synchronized String superAdminBearer() throws Exception {
+        if (superAdminBearer == null) superAdminBearer = bearerOf(staffLogin(ROOT, ROOT_PASSWORD).andExpect(status().isOk()));
+        return superAdminBearer;
+    }
+
+    /** A plain ADMIN, created once per run by the super admin. */
     protected synchronized String adminBearer() throws Exception {
-        if (adminBearer == null) adminBearer = "Bearer " + JsonPath.read(signIn(ADMIN_PHONE), "$.accessToken");
+        if (adminBearer == null) adminBearer = newStaff("ADMIN");
         return adminBearer;
+    }
+
+    /** Creates an admin (or super admin) with a temporary password, logs in, changes it, and returns the full-access token. */
+    protected String newStaff(String role) throws Exception {
+        String username = newUsername(role.toLowerCase());
+        mvc.perform(post("/api/admin/admins").header(HttpHeaders.AUTHORIZATION, superAdminBearer()).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"username\":\"" + username + "\",\"name\":\"Test " + role + "\",\"role\":\"" + role + "\",\"password\":\"Temp-pass-001\"}"))
+            .andExpect(status().isCreated());
+        return firstLogin(username, "Temp-pass-001");
+    }
+
+    /** Logs in with a temporary password and changes it to {@link #STAFF_PASSWORD}; returns the new token. */
+    protected String firstLogin(String username, String temporaryPassword) throws Exception {
+        String temp = bearerOf(staffLogin(username, temporaryPassword).andExpect(status().isOk()));
+        return bearerOf(mvc.perform(post("/api/staff/me/password").header(HttpHeaders.AUTHORIZATION, temp).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"currentPassword\":\"" + temporaryPassword + "\",\"newPassword\":\"" + STAFF_PASSWORD + "\"}"))
+            .andExpect(status().isOk()));
     }
 
     protected static String json(String key, String value) {

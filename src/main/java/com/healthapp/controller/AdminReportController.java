@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Lab team (ADMIN/OPS): read any report's PDF. Uploads go through /api/admin/bookings/{code}/reports. */
+/** Admins (ADMIN, SUPER_ADMIN): read any report's PDF. Uploads go through /api/admin/bookings/{code}/reports. */
 @Tag(name = "Admin · Reports")
 @RestController
 @RequestMapping("/api/admin/reports")

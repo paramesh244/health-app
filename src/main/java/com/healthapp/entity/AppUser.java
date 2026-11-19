@@ -13,7 +13,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-/** A customer (or staff member) identified by their mobile number. */
+/** A customer, identified by their mobile number (staff sign in with a username: {@link StaffAccount}). */
 @Entity
 @Table(name = "app_user")
 @Getter
@@ -21,6 +21,7 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class AppUser {
 
+    /** Role claim in customer access tokens (staff roles live on {@link StaffAccount}). */
     public static final String ROLE_USER = "USER";
 
     @Id
@@ -32,8 +33,6 @@ public class AppUser {
     /** Empty until the user fills in their profile. */
     private String name;
     private String email;
-    /** USER | OPS | ADMIN. */
-    private String role;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -41,7 +40,6 @@ public class AppUser {
         AppUser u = new AppUser();
         u.phone = phone;
         u.name = "";
-        u.role = ROLE_USER;
         u.createdAt = now;
         u.updatedAt = now;
         return u;

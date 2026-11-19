@@ -80,4 +80,9 @@ public class CatalogItem {
 
     @UpdateTimestamp
     private Instant updatedAt;
+
+    /** A new item; id is "t-{slug}" for tests and "p-{slug}" for packages (the seed's convention). */
+    public CatalogItem(String id) {
+        this.id = id;
+    }
 }

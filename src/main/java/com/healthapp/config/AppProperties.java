@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /** Typed binding for the {@code app.*} block in application.yml. */
 @ConfigurationProperties(prefix = "app")
-public record AppProperties(Cors cors, Jwt jwt, Otp otp, Slots slots, Pricing pricing, Bookings bookings, Reports reports, Admin admin,
+public record AppProperties(Cors cors, Jwt jwt, Otp otp, Slots slots, Pricing pricing, Bookings bookings, Reports reports, Staff staff,
                             Dev dev) {
 
     public record Cors(List<String> allowedOrigins) {}
@@ -51,10 +51,13 @@ public record AppProperties(Cors cors, Jwt jwt, Otp otp, Slots slots, Pricing pr
     /** Uploaded report PDFs: where they are kept and the largest accepted file. */
     public record Reports(java.nio.file.Path storageDir, org.springframework.util.unit.DataSize maxSize) {}
 
-    /** Phones that become ADMIN when they sign in (bootstrap for the first admins). */
-    public record Admin(List<String> phones) {
-        public Admin {
-            phones = phones == null ? List.of() : phones.stream().map(String::trim).filter(p -> !p.isEmpty()).toList();
+    /**
+     * Staff (username + password) login rules. {@code bootstrapUsername}/{@code bootstrapPassword} create the first
+     * SUPER_ADMIN on startup when there is no active one; remove them from the environment afterwards.
+     */
+    public record Staff(String bootstrapUsername, String bootstrapPassword, int maxFailedLogins, Duration lockout) {
+        public boolean hasBootstrap() {
+            return bootstrapUsername != null && !bootstrapUsername.isBlank() && bootstrapPassword != null && !bootstrapPassword.isBlank();
         }
     }
 

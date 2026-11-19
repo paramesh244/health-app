@@ -25,4 +25,12 @@ public class SlotBlackout {
     private String mode;
     private String citySlug;
     private String reason;
+
+    public SlotBlackout(LocalDate date, String mode, String citySlug, String reason) {
+        this.id = UUID.randomUUID();
+        this.date = date;
+        this.mode = mode;
+        this.citySlug = citySlug;
+        this.reason = reason;
+    }
 }

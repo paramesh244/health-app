@@ -72,9 +72,9 @@ class AdminReportApiTest extends ReportFixtures {
         upload(c.auth(), c.booking(), c.mother(), pdf("x")).andExpect(status().isForbidden());
         upload(admin, c.booking(), c.mother(), pdf("x"))
             .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("SAMPLE_NOT_COLLECTED"));
-        advance(c.booking()).andExpect(jsonPath("$.status").value("en-route"));
-        advance(c.booking()).andExpect(jsonPath("$.status").value("collected"))
-            .andExpect(jsonPath("$.timeline[?(@.status == 'collected')].note").value(org.hamcrest.Matchers.contains("Sample collected")));
+        advance(c.booking()).andExpect(jsonPath("$.booking.status").value("en-route"));
+        advance(c.booking()).andExpect(jsonPath("$.booking.status").value("collected"))
+            .andExpect(jsonPath("$.booking.timeline[?(@.status == 'collected')].note").value(org.hamcrest.Matchers.contains("Sample collected")));
 
         // PDF only: published straight away, no values, default title
         byte[] first = pdf("Meena v1");

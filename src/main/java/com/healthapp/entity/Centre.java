@@ -38,4 +38,8 @@ public class Centre {
 
     private int sortOrder;
     private boolean active;
+
+    public Centre(String id) {
+        this.id = id;
+    }
 }
