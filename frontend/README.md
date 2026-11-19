@@ -8,9 +8,21 @@ Built with Angular 20 (standalone components, signals, lazy routes) and a hand-b
 
 ```bash
 npm install
-npm start          # http://localhost:4200
+npm start          # http://localhost:4200 (dev server; talks to the backend at API_URL from .env)
 npm run build      # production build → dist/health-app
 ```
+
+## Bundled into the Spring Boot JAR
+
+This app lives in `frontend/` inside the Spring Boot project (the repo root holds `pom.xml`). The Maven build compiles it and ships it inside the JAR, so one process serves both the website and `/api` on the same port:
+
+```bash
+./mvnw package                              # downloads Node into target/, npm ci, npm run build, copies dist → static/
+java -jar target/backend-0.0.1-SNAPSHOT.jar # http://localhost:8080 → app, http://localhost:8080/api → API
+./mvnw spring-boot:run -DskipFrontend       # backend only, no npm (use with `npm start` for UI work)
+```
+
+For the bundled build Maven sets `API_URL=/api` (same origin) and `IS_MOCK=false`; other values still come from `.env`. Spring's `SpaWebConfig` returns `index.html` for Angular routes so deep links and refreshes work.
 
 ## Branding (`BRAND_NAME`)
 

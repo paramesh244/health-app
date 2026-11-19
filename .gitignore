@@ -36,3 +36,6 @@ build/
 
 ### Uploaded report PDFs (local storage) ###
 /data/
+
+### macOS ###
+.DS_Store

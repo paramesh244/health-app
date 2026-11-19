@@ -27,6 +27,7 @@ import tools.jackson.databind.json.JsonMapper;
  *   public  – health/info, Swagger, /api/auth/**, read-only catalog, locations, coupons and slots, POST /api/quote
  *   ADMIN/OPS – /api/admin/**
  *   signed in – everything else under /api/** (e.g. /api/me/**)
+ *   public  – GET on anything outside /api (the bundled Angular app; see SpaWebConfig)
  * Errors are returned in the same ApiError JSON shape as the rest of the API.
  */
 @Configuration
@@ -53,6 +54,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/quote").permitAll()
                 .requestMatchers("/api/admin/**").hasAnyRole("ADMIN", "OPS")
                 .requestMatchers("/api/**").authenticated()
+                // Everything outside /api is the bundled Angular app (static files + SPA routes): public, read-only.
+                .requestMatchers(HttpMethod.GET, "/**").permitAll()
                 .anyRequest().denyAll())
             .oauth2ResourceServer(o -> o
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))

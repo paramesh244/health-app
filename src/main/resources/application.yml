@@ -21,6 +21,9 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  web:
+    resources:
+      add-mappings: false   # static files + SPA fallback are served by config/SpaWebConfig
 
 server:
   port: ${PORT:8080}
